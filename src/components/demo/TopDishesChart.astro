@@ -1,0 +1,99 @@
+---
+import type { TopDish } from '../../data/demo';
+
+interface Props {
+  data: TopDish[];
+  id: string;
+}
+
+const { data, id } = Astro.props;
+const max = Math.max(...data.map((d) => d.value));
+const barHeight = 24;
+const gap = 18;
+const width = 640;
+const labelWidth = 180;
+const plotWidth = width - labelWidth - 64;
+const chartHeight = data.length * (barHeight + gap) + gap;
+---
+
+<figure class="chart-figure">
+  <figcaption id={`${id}-caption`} class="demo-section-title">Almuerzos más vendidos</figcaption>
+
+  <svg
+    role="img"
+    aria-labelledby={`${id}-title ${id}-desc`}
+    viewBox={`0 0 ${width} ${chartHeight}`}
+    class="chart-svg"
+  >
+    <title id={`${id}-title`}>Almuerzos más vendidos</title>
+    <desc id={`${id}-desc`}>Barras horizontales con unidades vendidas esta semana.</desc>
+    {
+      data.map((dish, index) => {
+        const y = gap + index * (barHeight + gap);
+        const barWidth = max > 0 ? (dish.value / max) * plotWidth : 0;
+        return (
+          <g>
+            <text
+              x="0"
+              y={y + barHeight / 2}
+              dy="0.35em"
+              fill="var(--text)"
+              font-size="14"
+              font-weight="600"
+            >
+              {dish.name}
+            </text>
+            <rect
+              x={labelWidth}
+              y={y}
+              width={barWidth}
+              height={barHeight}
+              rx="4"
+              fill="var(--brand)"
+            />
+            <text
+              x={labelWidth + barWidth + 8}
+              y={y + barHeight / 2}
+              dy="0.35em"
+              fill="var(--text-muted)"
+              font-size="14"
+              font-weight="600"
+            >
+              {dish.value}
+            </text>
+          </g>
+        );
+      })
+    }
+  </svg>
+
+  <details class="chart-data">
+    <summary>Ver datos en tabla</summary>
+    <div
+      class="demo-table-wrapper"
+      tabindex="0"
+      role="region"
+      aria-label="Datos de almuerzos más vendidos"
+    >
+      <table class="demo-table">
+        <caption>Almuerzos más vendidos (unidades)</caption>
+        <thead>
+          <tr>
+            <th scope="col">Plato</th>
+            <th scope="col">Unidades</th>
+          </tr>
+        </thead>
+        <tbody>
+          {
+            data.map((dish) => (
+              <tr>
+                <td data-label="Plato">{dish.name}</td>
+                <td data-label="Unidades">{dish.value}</td>
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </div>
+  </details>
+</figure>

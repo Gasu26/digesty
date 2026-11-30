@@ -1,0 +1,430 @@
+---
+import {
+  Button,
+  Card,
+  CardContent,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+  Icon,
+} from '../components/ui';
+import { ArrowRight, MapPin, ShoppingBag, Minus, Plus, Trash2 } from '@lucide/astro';
+
+const base = import.meta.env.BASE_URL;
+const cleanBase = base.replace(/\/+$/, '') || '/';
+const hrefFor = (path: string) => (cleanBase === '/' ? path : `${cleanBase}${path}`);
+const almuerzosHref = hrefFor('/almuerzos');
+const checkoutHref = hrefFor('/checkout');
+---
+
+<section id="carrito" tabindex="-1" class="section section--alt">
+  <div class="container">
+    <div class="cart-layout">
+      <div class="cart-main">
+        <Card>
+          <CardHeader>
+            <CardTitle>Tu pedido</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div class="cart-empty" data-cart-empty>
+              <div class="empty-icon">
+                <Icon name="ShoppingBag" size={48} />
+              </div>
+              <p>Tu pedido está vacío.</p>
+              <Button as="a" href={almuerzosHref} variant="outline">
+                Ver almuerzos
+              </Button>
+            </div>
+
+            <div data-cart-content hidden>
+              <ul class="cart-items" data-cart-items role="list"></ul>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+
+      <aside class="cart-summary">
+        <Card>
+          <CardHeader>
+            <CardTitle>Resumen</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div class="summary-line">
+              <span>Subtotal</span>
+              <strong data-cart-subtotal>S/ 0.00</strong>
+            </div>
+
+            <div class="delivery-block">
+              <div class="delivery-block__icon" aria-hidden="true">
+                <Icon name="MapPin" size={20} />
+              </div>
+              <div>
+                <p class="delivery-block__title">Entrega</p>
+                <p>En un punto de encuentro en la universidad</p>
+              </div>
+            </div>
+
+            <p class="summary-note">El costo de envío se confirma al procesar el pedido.</p>
+          </CardContent>
+          <CardFooter class="summary-footer">
+            <Button as="a" href={checkoutHref} class="checkout-btn" data-go-checkout>
+              Continuar al pago
+              <ArrowRight size={18} />
+            </Button>
+          </CardFooter>
+        </Card>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<template id="cart-item-template">
+  <li class="cart-item" data-cart-item>
+    <img class="cart-item__thumb" data-thumb src="" alt="" hidden />
+    <div class="cart-item__body">
+      <div class="cart-item__main">
+        <div class="cart-item__info">
+          <p class="cart-item__name">
+            <span data-name></span>
+            <span class="cart-item__type" data-type></span>
+          </p>
+          <div class="cart-item__stepper" role="group" data-stepper aria-label="Cantidad">
+            <Button variant="outline" size="icon" class="qty-btn" data-decrease aria-label="">
+              <Minus size={16} aria-hidden="true" />
+            </Button>
+            <span class="qty-value" data-quantity aria-live="polite" aria-atomic="true"></span>
+            <Button variant="outline" size="icon" class="qty-btn" data-increase aria-label="">
+              <Plus size={16} aria-hidden="true" />
+            </Button>
+          </div>
+        </div>
+        <p class="cart-item-price" data-line-price></p>
+      </div>
+      <Button variant="outline" size="sm" class="remove-btn" data-remove aria-label="">
+        <Trash2 size={16} aria-hidden="true" />
+        Eliminar
+      </Button>
+    </div>
+  </li>
+</template>
+
+<style>
+  .cart-layout {
+    display: grid;
+    gap: 1.5rem;
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .cart-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1rem;
+    padding: 2rem 0;
+    text-align: center;
+    color: var(--text-muted);
+  }
+
+  .empty-icon {
+    color: var(--muted-foreground);
+  }
+
+  .cart-items {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .cart-item {
+    display: flex;
+    gap: 1rem;
+    padding: 1rem 0;
+    border-block-end: 1px solid var(--border);
+  }
+
+  .cart-item:first-child {
+    padding-block-start: 0;
+  }
+
+  .cart-item:last-child {
+    border-block-end: 0;
+  }
+
+  .cart-item__thumb {
+    inline-size: 4.5rem;
+    block-size: 4.5rem;
+    flex: none;
+    object-fit: cover;
+    border-radius: var(--radius-md);
+    background: var(--surface-alt);
+  }
+
+  .cart-item__thumb[hidden] {
+    display: none;
+  }
+
+  .cart-item__body {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    gap: 0.75rem;
+    min-inline-size: 0;
+  }
+
+  .cart-item__main {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    min-inline-size: 0;
+  }
+
+  .cart-item__info {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    min-inline-size: 0;
+  }
+
+  .cart-item__name {
+    margin: 0;
+    font-weight: 700;
+    word-break: break-word;
+  }
+
+  .cart-item__type {
+    display: inline-block;
+    margin-inline-start: 0.5rem;
+    padding: 0.15rem 0.5rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: var(--muted-foreground);
+    background: var(--muted);
+    border-radius: var(--radius-pill);
+    vertical-align: middle;
+  }
+
+  .cart-item__stepper {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+  }
+
+  .qty-btn {
+    inline-size: 2.25rem;
+    block-size: 2.25rem;
+  }
+
+  .qty-btn :global(svg) {
+    inline-size: 1rem;
+    block-size: 1rem;
+  }
+
+  .qty-value {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-inline-size: 1.75rem;
+    padding-inline: 0.35rem;
+    font-weight: 700;
+    text-align: center;
+  }
+
+  .remove-btn {
+    align-self: flex-start;
+  }
+
+  .remove-btn :global(svg) {
+    inline-size: 1rem;
+    block-size: 1rem;
+  }
+
+  .cart-item-price {
+    margin: 0;
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--accent-foreground);
+    white-space: nowrap;
+  }
+
+  .summary-line {
+    display: flex;
+    justify-content: space-between;
+    margin: 0 0 0.75rem;
+    font-size: 1.05rem;
+  }
+
+  .summary-line strong {
+    font-weight: 700;
+  }
+
+  .delivery-block {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    margin-block: 1rem;
+    padding: 1rem;
+    background: var(--accent);
+    color: var(--accent-foreground);
+    border-radius: var(--radius-md);
+  }
+
+  .delivery-block__icon {
+    flex-shrink: 0;
+    margin-block-start: 0.1rem;
+  }
+
+  .delivery-block p {
+    margin: 0;
+    font-size: 0.95rem;
+  }
+
+  .delivery-block__title {
+    font-weight: 700;
+    margin-block-end: 0.15rem;
+  }
+
+  .summary-note {
+    margin: 0;
+    font-size: 0.9rem;
+    color: var(--muted-foreground);
+  }
+
+  .summary-footer {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .checkout-btn {
+    inline-size: 100%;
+  }
+
+  @media (max-width: 768px) {
+    .cart-layout {
+      grid-template-columns: 1fr;
+    }
+
+    .cart-item__main {
+      gap: 0.75rem;
+    }
+
+    .cart-item-price {
+      align-self: flex-start;
+    }
+  }
+</style>
+
+<script>
+  import {
+    loadCart,
+    updateQuantity,
+    removeFromCart,
+    getCartSubtotal,
+    formatPrice,
+    updateCartBadge,
+    type CartItem,
+  } from '../scripts/cart';
+  import { menu } from '../data/menu';
+
+  const section = document.getElementById('carrito');
+  if (section) {
+    const emptyState = section.querySelector<HTMLElement>('[data-cart-empty]');
+    const content = section.querySelector<HTMLElement>('[data-cart-content]');
+    const itemsList = section.querySelector<HTMLElement>('[data-cart-items]');
+    const subtotalEl = section.querySelector<HTMLElement>('[data-cart-subtotal]');
+    const checkoutBtn = section.querySelector<HTMLAnchorElement>('[data-go-checkout]');
+    const template = document.getElementById('cart-item-template') as HTMLTemplateElement | null;
+
+    const dishById = new Map(menu.map((dish) => [dish.id, dish]));
+
+    const render = () => {
+      const cart = loadCart();
+      const hasItems = cart.items.length > 0;
+
+      if (emptyState) emptyState.hidden = hasItems;
+      if (content) content.hidden = !hasItems;
+      if (checkoutBtn) checkoutBtn.style.display = hasItems ? 'inline-flex' : 'none';
+
+      if (!hasItems) {
+        updateCartBadge();
+        return;
+      }
+
+      if (itemsList && template) {
+        itemsList.replaceChildren();
+        for (const item of cart.items) {
+          const clone = template.content.cloneNode(true) as DocumentFragment;
+          const li = clone.querySelector<HTMLElement>('[data-cart-item]')!;
+          li.setAttribute('data-cart-item', item.id);
+
+          const nameEl = clone.querySelector<HTMLElement>('[data-name]')!;
+          nameEl.textContent = item.name;
+
+          const typeEl = clone.querySelector<HTMLElement>('[data-type]')!;
+          typeEl.textContent = item.type === 'plan' ? 'Plan' : 'Plato';
+
+          const thumb = clone.querySelector<HTMLImageElement>('[data-thumb]');
+          const dish = item.type === 'dish' ? dishById.get(item.id) : undefined;
+          if (thumb && dish?.photo) {
+            thumb.src = dish.photo.src;
+            thumb.alt = `Foto de ${item.name}`;
+            thumb.hidden = false;
+          } else if (thumb) {
+            thumb.hidden = true;
+          }
+
+          const decreaseBtn = clone.querySelector<HTMLButtonElement>('[data-decrease]')!;
+          const increaseBtn = clone.querySelector<HTMLButtonElement>('[data-increase]')!;
+          const removeBtn = clone.querySelector<HTMLButtonElement>('[data-remove]')!;
+          const quantityEl = clone.querySelector<HTMLElement>('[data-quantity]')!;
+          const linePriceEl = clone.querySelector<HTMLElement>('[data-line-price]')!;
+
+          decreaseBtn.setAttribute('data-decrease', item.id);
+          decreaseBtn.setAttribute('aria-label', `Quitar uno de ${item.name}`);
+          increaseBtn.setAttribute('data-increase', item.id);
+          increaseBtn.setAttribute('aria-label', `Agregar uno de ${item.name}`);
+          removeBtn.setAttribute('data-remove', item.id);
+          removeBtn.setAttribute('aria-label', `Eliminar ${item.name}`);
+
+          quantityEl.textContent = String(item.quantity);
+          linePriceEl.textContent = formatPrice(item.price * item.quantity);
+
+          itemsList.appendChild(clone);
+        }
+      }
+
+      if (subtotalEl) {
+        subtotalEl.textContent = formatPrice(getCartSubtotal(cart));
+      }
+
+      updateCartBadge();
+    };
+
+    itemsList?.addEventListener('click', (event) => {
+      const btn = (event.target as HTMLElement).closest<HTMLButtonElement>(
+        'button[data-decrease], button[data-increase], button[data-remove]',
+      );
+      if (!btn) return;
+      const id = btn.dataset.decrease ?? btn.dataset.increase ?? btn.dataset.remove;
+      if (!id) return;
+
+      if (btn.dataset.decrease) {
+        const item = loadCart().items.find((i) => i.id === id);
+        if (item) updateQuantity(id, item.quantity - 1);
+      } else if (btn.dataset.increase) {
+        const item = loadCart().items.find((i) => i.id === id);
+        if (item) updateQuantity(id, item.quantity + 1);
+      } else {
+        removeFromCart(id);
+      }
+      render();
+    });
+
+    window.addEventListener('storage', (event) => {
+      if (event.key === 'digesty-cart-v2') render();
+    });
+
+    render();
+  }
+</script>

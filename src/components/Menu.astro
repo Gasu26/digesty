@@ -1,0 +1,441 @@
+---
+import { Image } from 'astro:assets';
+import { site, formatSoles } from '../config/site';
+import { menu } from '../data/menu';
+import { SectionHeader } from './ui';
+import { Utensils, AlertTriangle, Info, Plus } from '@lucide/astro';
+
+interface Props {
+  headless?: boolean;
+}
+
+const { headless = false } = Astro.props;
+
+const normalize = (values: string[]) =>
+  values.map((v) => v.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim()).join(',');
+---
+
+<section id="almuerzos" tabindex="-1" class="section section--alt">
+  <div class="container">
+    {!headless && (
+      <SectionHeader
+        eyebrow="Nuestro menú"
+        title="Almuerzos suaves, llenos de sabor"
+        description={`Cada plato indica sus ingredientes, información nutricional referencial y alérgenos identificados. Si tienes una restricción específica, cuéntanos al hacer tu pedido y la revisamos juntos.`}
+        align="center"
+        class="mx-auto text-center"
+      />
+    )}
+
+    <ul class="dish-grid" data-dish-grid role="list">
+      {menu.map((dish) => (
+        <li
+          class="dish"
+          data-dish-id={dish.id}
+          data-dish-name={dish.name}
+          data-allergens={normalize(dish.allergens)}
+          data-conditions={normalize(dish.suitableFor)}
+          data-tags={normalize(dish.tags)}
+          data-available={String(dish.available)}
+        >
+          <article aria-labelledby={`dish-${dish.id}`}>
+            <div class="dish-media">
+              {dish.photo ? (
+                <Image
+                  src={dish.photo}
+                  alt={`Fotografía del plato ${dish.name}`}
+                  width={600}
+                  sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
+                  loading="lazy"
+                  decoding="async"
+                />
+              ) : (
+                <div class="dish-illustrated" aria-hidden="true">
+                  <Utensils size={48} />
+                </div>
+              )}
+            </div>
+
+            <div class="dish-body">
+              <div class="dish-head">
+                <span class={`dish-availability ${dish.available ? 'dish-availability--available' : 'dish-availability--unavailable'}`} data-available={dish.available}>
+                  <span class="availability-dot" aria-hidden="true" />
+                  <span class="availability-text">
+                    {dish.available ? 'Disponible' : 'Agotado'}
+                  </span>
+                </span>
+                <p class="dish-price">
+                  <span class="visually-hidden">Precio: </span>
+                  {formatSoles(dish.price)}
+                </p>
+              </div>
+
+              <h3 id={`dish-${dish.id}`}>{dish.name}</h3>
+              <p class="dish-desc">{dish.description}</p>
+
+              <p class="dish-ingredients">
+                <strong>Ingredientes:</strong>{' '}
+                {dish.ingredients.join(', ')}
+              </p>
+
+              <div class="allergen-box" role="group" aria-label="Alérgenos identificados">
+                <AlertTriangle size={18} aria-hidden="true" />
+                {dish.allergens.length > 0 ? (
+                  <span>Contiene: {dish.allergens.join(', ')}</span>
+                ) : (
+                  <span>Sin alérgenos identificados</span>
+                )}
+              </div>
+
+              <dl class="nutrition">
+                <div>
+                  <dt>Calorías</dt>
+                  <dd>
+                    {dish.nutrition.calories} <span class="unit">kcal</span>
+                  </dd>
+                </div>
+                <div>
+                  <dt>Proteína</dt>
+                  <dd>
+                    {dish.nutrition.protein} <span class="unit">g</span>
+                  </dd>
+                </div>
+                <div>
+                  <dt>Carbohidratos</dt>
+                  <dd>
+                    {dish.nutrition.carbs} <span class="unit">g</span>
+                  </dd>
+                </div>
+                <div>
+                  <dt>Grasas</dt>
+                  <dd>
+                    {dish.nutrition.fat} <span class="unit">g</span>
+                  </dd>
+                </div>
+              </dl>
+
+              <ul class="tags" aria-label="Características">
+                {dish.tags.map((tag) => (
+                  <li>{tag}</li>
+                ))}
+              </ul>
+
+              <p class="dish-suitable">
+                <strong>Ideal para:</strong> {dish.suitableFor.join(', ')}
+              </p>
+
+              <button
+                class="button button--small button--ghost add-to-cart"
+                type="button"
+                data-add-to-cart
+                data-item-id={dish.id}
+                data-item-name={dish.name}
+                data-item-price={dish.price}
+                data-item-type="dish"
+                data-available={String(dish.available)}
+                disabled
+              >
+                <Plus size={16} aria-hidden="true" />
+                {dish.available ? 'Agregar al pedido' : 'No disponible'}
+              </button>
+            </div>
+          </article>
+        </li>
+      ))}
+    </ul>
+
+    <div class="disclaimer">
+      <p>
+        <Info size={16} aria-hidden="true" />
+        Los valores nutricionales son referenciales y pueden variar ligeramente según la preparación del día.
+      </p>
+      <p>
+        <Info size={16} aria-hidden="true" />
+        La comida de {site.name} no reemplaza la indicación de un médico o nutricionista. Si tienes una condición diagnosticada, consulta tu dieta con un profesional.
+      </p>
+    </div>
+  </div>
+</section>
+
+<style>
+  .dish-grid {
+    display: grid;
+    gap: 1.5rem;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .dish article {
+    display: flex;
+    flex-direction: column;
+    block-size: 100%;
+    overflow: hidden;
+    background: var(--surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .dish article {
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .dish article:hover,
+    .dish article:focus-within {
+      transform: translateY(-0.25rem);
+      box-shadow: var(--shadow-lg);
+    }
+  }
+
+  .dish-media {
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    background: var(--surface-alt);
+    border-block-end: 1px solid var(--border-subtle);
+  }
+
+  .dish-media :global(img) {
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+  }
+
+  .dish-illustrated {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    inline-size: 100%;
+    block-size: 100%;
+    gap: 0.5rem;
+    color: var(--text-muted);
+    background: linear-gradient(135deg, var(--surface-alt) 0%, var(--accent-soft) 100%);
+  }
+
+  .dish-body {
+    display: flex;
+    flex-direction: column;
+    flex-grow: 1;
+    padding: 1.25rem;
+    gap: 0.75rem;
+  }
+
+  .dish-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .dish-availability {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    margin: 0;
+    padding: 0.25rem 0.65rem;
+    font-size: 0.85rem;
+    font-weight: 700;
+    border-radius: 999px;
+    border: 1px solid var(--border-subtle);
+    background: var(--surface-alt);
+    color: var(--text);
+  }
+
+  .dish-availability--available {
+    border-color: var(--success);
+    color: var(--success);
+  }
+
+  .dish-availability--unavailable {
+    border-color: var(--danger);
+    color: var(--danger);
+  }
+
+  .availability-dot {
+    inline-size: 0.5rem;
+    block-size: 0.5rem;
+    border-radius: 50%;
+    background: currentColor;
+  }
+
+  .dish-price {
+    margin: 0;
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--brand-strong);
+  }
+
+  .dish-desc {
+    color: var(--text-muted);
+  }
+
+  .dish-ingredients {
+    font-size: 0.95rem;
+    margin: 0;
+  }
+
+  .allergen-box {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.5rem;
+    padding: 0.65rem 0.85rem;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--text);
+    background: var(--danger-soft);
+    border: 1px solid var(--danger);
+    border-radius: var(--radius-sm);
+  }
+
+  .nutrition {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0.75rem;
+    background: var(--surface-alt);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-sm);
+  }
+
+  .nutrition div {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+
+  .nutrition dt {
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--text-muted);
+  }
+
+  .nutrition dd {
+    margin: 0;
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .nutrition .unit {
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--text-muted);
+  }
+
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .tags li {
+    padding: 0.2rem 0.7rem;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--brand-strong);
+    background: var(--brand-soft);
+    border-radius: 999px;
+  }
+
+  .dish-suitable {
+    margin: 0;
+    font-size: 0.95rem;
+  }
+
+  .add-to-cart {
+    margin-block-start: auto;
+    align-self: start;
+  }
+
+  .add-to-cart:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+
+  .disclaimer {
+    margin-block-start: 2.5rem;
+    font-size: 0.95rem;
+    color: var(--text-muted);
+  }
+
+  .disclaimer p {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.5rem;
+    margin-block: 0 0.5rem;
+  }
+
+  .disclaimer p:last-child {
+    margin-block-end: 0;
+  }
+
+  .visually-hidden:where(:not(:focus-within, :active)) {
+    position: absolute !important;
+    clip-path: inset(50%) !important;
+    overflow: hidden !important;
+    width: 1px !important;
+    height: 1px !important;
+    margin: -1px !important;
+    padding: 0 !important;
+    border: 0 !important;
+    white-space: nowrap !important;
+  }
+
+  .dish.is-recommended {
+    order: -1;
+  }
+
+  .dish.is-recommended article {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 2px var(--accent);
+  }
+
+  .dish.is-recommended article::after {
+    content: 'Recomendado para ti';
+    display: block;
+    margin-block-start: 0.75rem;
+    padding: 0.35rem 0.75rem;
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--brand-strong);
+    background: var(--accent-soft);
+    border-radius: var(--radius-sm);
+  }
+
+  .dish.is-hidden-by-allergen {
+    display: none;
+  }
+
+  .dish.is-shown-unsafe article {
+    border-color: var(--danger);
+    opacity: 0.85;
+  }
+
+  .dish.is-filtered-out {
+    display: none;
+  }
+</style>
+
+<script>
+  import { initAddToCartButtons, updateCartBadge } from '../scripts/cart';
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', () => {
+      initAddToCartButtons();
+      updateCartBadge();
+    });
+  } else {
+    initAddToCartButtons();
+    updateCartBadge();
+  }
+</script>

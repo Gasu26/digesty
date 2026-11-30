@@ -1,0 +1,131 @@
+---
+const baseRoot = import.meta.env.BASE_URL.replace(/\/+$/, '');
+import DashboardLayout from '../../components/demo/DashboardLayout.astro';
+---
+
+<DashboardLayout title="Administración">
+  <div class="dashboard-page-header">
+    <h1>Panel de administración</h1>
+    <p>Indicadores y operación del día.</p>
+  </div>
+
+  <section class="dashboard-section" aria-labelledby="kpi-heading">
+    <h2 id="kpi-heading" class="dashboard-section-title">Indicadores clave</h2>
+    <div class="dashboard-grid" data-admin-kpis>
+      <div class="dashboard-card dashboard-kpi"><span class="dashboard-kpi-value">…</span><span class="dashboard-kpi-name">Cargando…</span></div>
+    </div>
+  </section>
+
+  <section class="dashboard-section" aria-labelledby="orders-heading">
+    <h2 id="orders-heading" class="dashboard-section-title">Pedidos recientes</h2>
+    <div class="dashboard-table-wrapper" role="region" aria-labelledby="orders-heading" tabindex="0">
+      <table class="dashboard-table">
+        <thead>
+          <tr>
+            <th scope="col">Número</th>
+            <th scope="col">Cliente</th>
+            <th scope="col">Entrega</th>
+            <th scope="col">Pago</th>
+            <th scope="col">Estado</th>
+            <th scope="col" class="numeric">Total</th>
+          </tr>
+        </thead>
+        <tbody data-admin-orders>
+          <tr><td colspan="6">Cargando…</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="dashboard-more"><a href={`${baseRoot}/admin/pedidos`}>Ver todos los pedidos</a></p>
+  </section>
+</DashboardLayout>
+
+<script>
+  import { requireAdmin } from '../../scripts/session';
+  import { getAllOrders, refreshOrderStatus, getAllUsers } from '../../lib/db';
+
+  function formatMoney(cents: number): string {
+    return `S/ ${(cents / 100).toFixed(2)}`;
+  }
+
+  async function init() {
+    await requireAdmin('/login', '/admin');
+    const [orders, users] = await Promise.all([getAllOrders(), getAllUsers()]);
+    const refreshed = await Promise.all(orders.map(refreshOrderStatus));
+
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const ordersToday = refreshed.filter((o) => o.createdAt >= today.getTime());
+    const revenueToday = ordersToday.reduce((sum, o) => sum + o.totalCents, 0);
+    const pending = refreshed.filter((o) => !o.status.includes('Entregado') && !o.status.includes('Cancelado'));
+
+    const dishCounts: Record<string, number> = {};
+    refreshed.forEach((o) => {
+      o.items.forEach((i) => {
+        dishCounts[i.name] = (dishCounts[i.name] ?? 0) + i.quantity;
+      });
+    });
+    const topDish = Object.entries(dishCounts).sort((a, b) => b[1] - a[1])[0];
+
+    const kpis = [
+      { name: 'Pedidos hoy', value: String(ordersToday.length) },
+      { name: 'Ingresos hoy', value: formatMoney(revenueToday) },
+      { name: 'Pedidos pendientes', value: String(pending.length) },
+      { name: 'Clientes registrados', value: String(users.length) },
+      { name: 'Plato más vendido', value: topDish?.[0] ?? '-' },
+    ];
+
+    const kpiContainer = document.querySelector<HTMLElement>('[data-admin-kpis]');
+    if (kpiContainer) {
+      kpiContainer.innerHTML = kpis
+        .map(
+          (kpi) => `
+            <div class="dashboard-card dashboard-kpi">
+              <span class="dashboard-kpi-value">${kpi.value}</span>
+              <span class="dashboard-kpi-name">${kpi.name}</span>
+            </div>
+          `,
+        )
+        .join('');
+    }
+
+    const tbody = document.querySelector<HTMLElement>('[data-admin-orders]');
+    if (tbody) {
+      const recent = refreshed.sort((a, b) => b.createdAt - a.createdAt).slice(0, 5);
+      tbody.innerHTML = recent
+        .map(
+          (order) => `
+            <tr>
+              <td>${order.orderNumber}</td>
+              <td>${order.guestContact ? order.guestContact.name : 'Registrado'}</td>
+              <td>${order.deliveryPoint}</td>
+              <td>${order.paymentMethod}</td>
+              <td><span class="status-pill status-pill--confirmed">${order.status}</span></td>
+              <td class="numeric">${formatMoney(order.totalCents)}</td>
+            </tr>
+          `,
+        )
+        .join('');
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+</script>
+
+<style>
+  .numeric {
+    text-align: right;
+  }
+
+  .dashboard-more {
+    margin-block-start: 0.75rem;
+  }
+
+  .dashboard-more a {
+    font-weight: 700;
+    color: var(--brand-strong);
+  }
+</style>

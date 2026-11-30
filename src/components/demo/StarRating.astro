@@ -1,0 +1,41 @@
+---
+import Icon from '../ui/Icon.astro';
+
+interface Props {
+  rating: number;
+  max?: number;
+}
+
+const { rating, max = 5 } = Astro.props;
+const clamped = Math.max(0, Math.min(max, Math.round(rating)));
+const empty = max - clamped;
+---
+
+<span class="star-rating" aria-label={`Calificación: ${clamped} de ${max}`}>
+  <span class="star-rating__visual" aria-hidden="true">
+    {Array.from({ length: clamped }).map(() => (
+      <Icon name="Star" size={16} />
+    ))}
+    {Array.from({ length: empty }).map(() => (
+      <Icon name="StarOff" size={16} />
+    ))}
+  </span>
+  <span class="visually-hidden">
+    {clamped} de {max} estrellas
+  </span>
+</span>
+
+<style>
+  .star-rating {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.15rem;
+    color: var(--accent-foreground);
+  }
+
+  .star-rating__visual {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.1rem;
+  }
+</style>

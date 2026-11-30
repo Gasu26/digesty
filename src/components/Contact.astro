@@ -1,0 +1,314 @@
+---
+import { site } from '../config/site';
+import { menu } from '../data/menu';
+import { SectionHeader, Card, CardContent, Button } from './ui';
+import {
+  MessageCircle,
+  AtSign,
+  Mail,
+  MapPin,
+  Clock,
+  AlertTriangle,
+  Send,
+} from '@lucide/astro';
+
+interface Props {
+  headless?: boolean;
+}
+
+const { headless = false } = Astro.props;
+
+const waLink = `https://wa.me/${site.contact.whatsapp}`;
+
+const contactChannels = [
+  { icon: MessageCircle, label: 'WhatsApp', href: waLink, text: site.contact.whatsappLabel, external: true },
+  { icon: AtSign, label: 'Instagram', href: site.contact.instagramUrl, text: `@${site.contact.instagram}`, external: true },
+  { icon: Mail, label: 'Correo', href: `mailto:${site.contact.email}`, text: site.contact.email, external: false },
+  { icon: MapPin, label: 'Entregas', href: undefined, text: site.contact.city, external: false },
+  { icon: Clock, label: 'Horario', href: undefined, text: site.contact.hours, external: false },
+];
+---
+
+<section id="contacto" tabindex="-1" class="section">
+  <div class="container contact-grid">
+    <div>
+      {!headless && (
+        <SectionHeader
+          eyebrow="Pedidos"
+          title="Haz tu pedido"
+          description="Completa el formulario y se abrirá WhatsApp con tu pedido listo para enviar. También puedes escribirnos directamente."
+          class="contact-header"
+        />
+      )}
+
+      <dl class="contact-info" role="list">
+        {contactChannels.map((channel) => (
+          <div class="contact-channel">
+            <dt>
+              <channel.icon size={18} aria-hidden="true" />
+              {channel.label}
+            </dt>
+            <dd>
+              {channel.href ? (
+                <a href={channel.href} rel={channel.external ? 'noopener' : undefined} target={channel.external ? '_blank' : undefined}>
+                  {channel.text}
+                </a>
+              ) : (
+                channel.text
+              )}
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+
+    <Card class="order-card">
+      <CardContent class="order-card-content">
+        <form class="order-form" id="order-form" data-whatsapp={site.contact.whatsapp}>
+          <div class="field">
+            <label for="order-name">Nombre</label>
+            <input id="order-name" name="name" type="text" autocomplete="name" required data-error="order-name-error" />
+            <p id="order-name-error" class="error-msg">
+              <AlertTriangle size={16} aria-hidden="true" />
+              Escribe tu nombre para saber a quién entregar.
+            </p>
+          </div>
+
+          <div class="field">
+            <label for="order-dish">Plato</label>
+            <select id="order-dish" name="dish" required data-error="order-dish-error">
+              <option value="">Elige un plato</option>
+              {menu.map((dish) => <option value={dish.name}>{dish.name}</option>)}
+            </select>
+            <p id="order-dish-error" class="error-msg">
+              <AlertTriangle size={16} aria-hidden="true" />
+              Selecciona un plato del menú.
+            </p>
+          </div>
+
+          <div class="field">
+            <label for="order-qty">Cantidad</label>
+            <input id="order-qty" name="qty" type="number" inputmode="numeric" min="1" max="20" value="1" required data-error="order-qty-error" />
+            <p id="order-qty-error" class="error-msg">
+              <AlertTriangle size={16} aria-hidden="true" />
+              Indica una cantidad entre 1 y 20.
+            </p>
+          </div>
+
+          <div class="field">
+            <label for="order-notes">Restricciones o comentarios <span class="optional">(opcional)</span></label>
+            <span id="order-notes-hint" class="hint">Ejemplo: sin cebolla, soy intolerante a la lactosa.</span>
+            <textarea id="order-notes" name="notes" rows="3" aria-describedby="order-notes-hint"></textarea>
+          </div>
+
+          <!-- Disabled until the script runs: without JS the form must not submit natively. -->
+          <Button type="submit" disabled class="order-submit">
+            <Send size={16} aria-hidden="true" />
+            Enviar pedido por WhatsApp
+          </Button>
+        </form>
+      </CardContent>
+    </Card>
+  </div>
+</section>
+
+<style>
+  .contact-grid {
+    display: grid;
+    gap: 3rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+    align-items: start;
+  }
+
+  .contact-header :global(h2) {
+    text-align: left;
+  }
+
+  .contact-info {
+    display: grid;
+    gap: 1rem;
+    margin: 0;
+  }
+
+  .contact-channel {
+    display: grid;
+    gap: 0.25rem;
+  }
+
+  .contact-channel dt {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-weight: 700;
+    font-size: 0.9rem;
+    color: var(--text-muted);
+  }
+
+  .contact-channel dd {
+    margin: 0;
+    font-size: 1.1rem;
+    color: var(--text);
+  }
+
+  .contact-channel a {
+    color: var(--brand-strong);
+  }
+
+  .order-card {
+    overflow: hidden;
+  }
+
+  .order-card-content {
+    padding: clamp(1.5rem, 4vw, 2.5rem);
+  }
+
+  .order-form {
+    display: grid;
+    gap: 1.25rem;
+  }
+
+  .field {
+    display: grid;
+    gap: 0.35rem;
+  }
+
+  label {
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .optional,
+  .hint {
+    font-weight: 400;
+    font-size: 0.9rem;
+    color: var(--text-muted);
+  }
+
+  input,
+  select,
+  textarea {
+    font: inherit;
+    font-size: max(1rem, 1em);
+    color: var(--text);
+    background: var(--bg);
+    padding: 0.7rem 0.9rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    inline-size: 100%;
+  }
+
+  input:focus,
+  select:focus,
+  textarea:focus {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+
+  textarea {
+    resize: vertical;
+    field-sizing: content;
+    min-block-size: 5rem;
+  }
+
+  .error-msg {
+    display: none;
+    align-items: flex-start;
+    gap: 0.35rem;
+    margin: 0;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--danger);
+  }
+
+  .error-msg svg {
+    flex-shrink: 0;
+    margin-block-start: 0.15rem;
+  }
+
+  :is(input, select):user-invalid {
+    border: 2px solid var(--danger);
+    background: var(--danger-soft);
+  }
+
+  :is(input, select):user-invalid + .error-msg {
+    display: flex;
+  }
+
+  :is(input, select):user-valid {
+    border-color: var(--success);
+  }
+
+  .order-submit {
+    justify-self: start;
+  }
+</style>
+
+<script>
+  // Keep aria-invalid and aria-describedby in sync with the visual :user-invalid state.
+  const form = document.querySelector<HTMLFormElement>('#order-form');
+
+  if (form) {
+    form.querySelector<HTMLButtonElement>('button[type="submit"]')?.removeAttribute('disabled');
+    const announcer = document.createElement('div');
+    announcer.setAttribute('aria-live', 'polite');
+    announcer.classList.add('visually-hidden');
+    document.body.append(announcer);
+    let announceTimer: number | undefined;
+
+    const linkError = (el: HTMLElement, shown: boolean) => {
+      const errorId = el.dataset.error;
+      if (!errorId) return;
+      const ids = (el.getAttribute('aria-describedby') ?? '')
+        .split(/\s+/)
+        .filter((id) => id && id !== errorId);
+      if (shown) ids.push(errorId);
+      if (ids.length) el.setAttribute('aria-describedby', ids.join(' '));
+      else el.removeAttribute('aria-describedby');
+    };
+
+    const announce = (el: HTMLElement) => {
+      const error = el.dataset.error ? document.getElementById(el.dataset.error) : null;
+      if (!error) return;
+      const label = (el as HTMLInputElement).labels?.[0]?.textContent?.trim() ?? '';
+      clearTimeout(announceTimer);
+      announcer.textContent = '';
+      announceTimer = window.setTimeout(() => {
+        announcer.textContent = `${label}: Error: ${error.textContent?.replace(/\s+/g, ' ').trim()}`;
+      }, 500);
+    };
+
+    const syncAria = (target: EventTarget | null, withAnnouncement = false) => {
+      const el = target as HTMLElement | null;
+      if (!el?.matches?.('input, select, textarea')) return;
+      const invalid = el.matches(':user-invalid');
+      const wasInvalid = el.getAttribute('aria-invalid') === 'true';
+      el.setAttribute('aria-invalid', String(invalid));
+      linkError(el, invalid);
+      if (invalid && !wasInvalid && withAnnouncement) announce(el);
+    };
+
+    form.querySelectorAll('input, select, textarea').forEach((el) => syncAria(el));
+    form.addEventListener('blur', (e) => syncAria(e.target, true), true);
+    form.addEventListener('change', (e) => syncAria(e.target, true), true);
+    form.addEventListener('input', (e) => syncAria(e.target));
+    form.addEventListener('invalid', (e) => syncAria(e.target), true);
+
+    // Static site: build a WhatsApp message instead of posting to a server.
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      if (!form.checkValidity()) return;
+
+      const data = new FormData(form);
+      const lines = [
+        `Hola, quiero hacer un pedido:`,
+        `• Nombre: ${data.get('name')}`,
+        `• Plato: ${data.get('dish')} x${data.get('qty')}`,
+      ];
+      const notes = String(data.get('notes') ?? '').trim();
+      if (notes) lines.push(`• Comentarios: ${notes}`);
+
+      const url = `https://wa.me/${form.dataset.whatsapp}?text=${encodeURIComponent(lines.join('\n'))}`;
+      window.open(url, '_blank', 'noopener');
+    });
+  }
+</script>

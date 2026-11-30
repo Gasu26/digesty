@@ -1,0 +1,257 @@
+---
+import DashboardLayout from '../../components/demo/DashboardLayout.astro';
+import Icon from '../../components/ui/Icon.astro';
+import { medicalDocumentList } from '../../data/demo';
+---
+
+<DashboardLayout title="Documentos médicos — Cliente">
+  <div class="dashboard-page-header">
+    <h1>Documentos médicos</h1>
+    <p>Interfaz para gestionar documentos de salud. No se sube nada.</p>
+  </div>
+
+  <div class="dashboard-warning" role="alert">
+    <Icon name="CircleExclamationPoint" size={22} />
+    <strong>No subas documentos reales.</strong> Esta pantalla es solo visual y no almacena archivos.
+  </div>
+
+  <section class="dashboard-section" aria-labelledby="upload-heading">
+    <h2 id="upload-heading" class="dashboard-section-title">Agregar documento</h2>
+    <div class="dashboard-card">
+      <form class="document-form" id="upload-document-form">
+        <p class="dashboard-hint">El campo de archivo está desactivado: no se sube ningún archivo.</p>
+
+        <label for="document-type">Tipo de documento</label>
+        <select id="document-type" name="type" disabled>
+          <option value="">Selecciona un tipo</option>
+          <option value="nutricion">Nutrición</option>
+          <option value="laboratorio">Laboratorio</option>
+          <option value="receta">Receta médica</option>
+          <option value="otro">Otro</option>
+        </select>
+
+        <label for="document-file">Archivo</label>
+        <input id="document-file" name="file" type="file" accept=".pdf,.jpg,.png" disabled />
+
+        <button type="submit" class="button" disabled>Agregar documento</button>
+      </form>
+    </div>
+  </section>
+
+  <section class="dashboard-section" aria-labelledby="list-heading">
+    <h2 id="list-heading" class="dashboard-section-title">Documentos registrados</h2>
+    <div
+      class="dashboard-table-wrapper"
+      tabindex="0"
+      role="region"
+      aria-labelledby="documents-caption"
+    >
+      <table class="dashboard-table">
+        <caption id="documents-caption">Documentos médicoss</caption>
+        <thead>
+          <tr>
+            <th scope="col">Documento</th>
+            <th scope="col">Tipo</th>
+            <th scope="col">Fecha</th>
+            <th scope="col">Estado</th>
+            <th scope="col">Acción</th>
+          </tr>
+        </thead>
+        <tbody>
+          {
+            medicalDocumentList.map((doc) => (
+              <tr>
+                <td data-label="Documento">{doc.name}</td>
+                <td data-label="Tipo">{doc.type}</td>
+                <td data-label="Fecha">{doc.date}</td>
+                <td data-label="Estado">
+                  <span class:list={['doc-status', `doc-status--${doc.status}`]}>
+                    {doc.status === 'verificado' ? 'Verificado' : 'Pendiente'}
+                  </span>
+                </td>
+                <td data-label="Acción">
+                  <form class="delete-form" data-delete-form>
+                    <input type="hidden" name="documentId" value={doc.id} />
+                    <button type="submit" class="button button--small" disabled>
+                      Solicitar eliminación
+                    </button>
+                    <p class="form-feedback" role="status" aria-live="polite" hidden>
+                      Solicitud enviada.
+                    </p>
+                  </form>
+                </td>
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="dashboard-section" aria-labelledby="privacy-heading">
+    <h2 id="privacy-heading" class="dashboard-section-title">Aviso de privacidad</h2>
+    <div class="dashboard-card privacy-notice">
+      <p>
+        Los documentos médicos son datos personales sensibles según la
+        <strong>Ley N.º 29733</strong> y su reglamento. En una versión real:
+      </p>
+      <ul>
+        <li>Se almacenarían de forma privada y separada del perfil público.</li>
+        <li>Se usarían solo con tu consentimiento explícito.</li>
+        <li>Solo el nutricionista autorizado y tú podrías consultarlos.</li>
+        <li>Podrías solicitar su eliminación en cualquier momento.</li>
+      </ul>
+      <p class="privacy-note">
+        Aquí no se recibe, procesa ni almacena ningún archivo real.
+      </p>
+    </div>
+  </section>
+<script>
+  import { requireAuth } from '../../scripts/session';
+  requireAuth('/login', '/cuenta/documentos-medicos');
+</script>
+</DashboardLayout>
+
+<script>
+  const uploadForm = document.getElementById('upload-document-form');
+  if (uploadForm) {
+    const submitBtn = uploadForm.querySelector<HTMLButtonElement>('button[type="submit"]');
+    if (submitBtn) submitBtn.disabled = false;
+
+    uploadForm.addEventListener('submit', (event) => {
+      event.preventDefault();
+    });
+  }
+
+  document.querySelectorAll('[data-delete-form]').forEach((form) => {
+    const submitBtn = form.querySelector<HTMLButtonElement>('button[type="submit"]');
+    if (submitBtn) submitBtn.disabled = false;
+
+    const feedback = form.querySelector('.form-feedback');
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      if (feedback) feedback.removeAttribute('hidden');
+    });
+  });
+</script>
+
+<style>
+  .dashboard-page-header {
+    margin-block-end: 1.5rem;
+  }
+
+  .dashboard-page-header h1 {
+    margin-block-end: 0.25rem;
+  }
+
+  .dashboard-page-header p {
+    color: var(--text-muted);
+    margin: 0;
+  }
+
+  .dashboard-warning {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 1rem;
+    border-radius: var(--radius);
+    background: var(--danger-soft);
+    color: var(--danger);
+    font-weight: 600;
+    margin-block-end: 1.5rem;
+  }
+
+  .document-form {
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+    max-inline-size: 32rem;
+  }
+
+  .document-form label {
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .document-form input[type='file'],
+  .document-form select {
+    padding: 0.65rem 0.85rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+    background: var(--surface-alt);
+    color: var(--text-muted);
+    font: inherit;
+  }
+
+  .document-form input[type='file']:disabled,
+  .document-form select:disabled {
+    cursor: not-allowed;
+    opacity: 0.7;
+  }
+
+  .delete-form {
+    display: inline-flex;
+    flex-direction: column;
+    gap: 0.35rem;
+  }
+
+  .button--small {
+    padding: 0.35rem 0.65rem;
+    font-size: 0.85rem;
+  }
+
+  .doc-status {
+    display: inline-flex;
+    padding: 0.2rem 0.6rem;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 600;
+  }
+
+  .doc-status--verificado {
+    background: var(--accent-soft);
+    color: var(--accent-foreground);
+  }
+
+  .doc-status--pendiente {
+    background: var(--brand-soft);
+    color: var(--brand-strong);
+  }
+
+  .form-feedback {
+    margin: 0;
+    font-size: 0.85rem;
+    color: var(--accent-foreground);
+    font-weight: 600;
+  }
+
+  .form-feedback[hidden] {
+    display: none;
+  }
+
+  .privacy-notice p,
+  .privacy-notice ul {
+    color: var(--text-muted);
+  }
+
+  .privacy-notice ul {
+    padding-inline-start: 1.25rem;
+    margin-block: 0.75rem;
+  }
+
+  .privacy-notice li {
+    margin-block-end: 0.35rem;
+  }
+
+  .privacy-note {
+    margin-block-end: 0;
+    font-weight: 600;
+    color: var(--brand-strong);
+  }
+
+  .dashboard-hint {
+    color: var(--text-muted);
+    font-size: 0.95rem;
+    margin: 0;
+  }
+</style>

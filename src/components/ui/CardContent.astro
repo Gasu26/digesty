@@ -1,0 +1,12 @@
+---
+import { cn } from './_utils';
+
+export interface Props extends astroHTML.JSX.HTMLAttributes {}
+
+const { class: className, ...rest } = Astro.props;
+const classes = cn('p-6 pt-0 first:pt-6', className);
+---
+
+<div class={classes} {...rest}>
+  <slot />
+</div>

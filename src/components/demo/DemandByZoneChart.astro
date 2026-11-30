@@ -1,0 +1,149 @@
+---
+import type { DemandZone } from '../../data/demo';
+
+interface Props {
+  data: DemandZone[];
+  id: string;
+}
+
+const { data, id } = Astro.props;
+const dishNames = data.length > 0 ? Object.keys(data[0].dishes) : [];
+const totals = data.map((zone) => Object.values(zone.dishes).reduce((a, b) => a + b, 0));
+const maxTotal = Math.max(...totals, 1);
+
+const colors = ['var(--brand)', 'var(--accent)', 'var(--brand-strong)', 'var(--success)', 'var(--danger)'];
+
+const barHeight = 22;
+const gap = 22;
+const width = 720;
+const labelWidth = 170;
+const plotWidth = width - labelWidth - 32;
+const chartHeight = data.length * (barHeight + gap) + gap;
+---
+
+<figure class="chart-figure">
+  <figcaption id={`${id}-caption`} class="demo-section-title">Demanda por plato y zona</figcaption>
+
+  <svg
+    role="img"
+    aria-labelledby={`${id}-title ${id}-desc`}
+    viewBox={`0 0 ${width} ${chartHeight}`}
+    class="chart-svg"
+  >
+    <title id={`${id}-title`}>Demanda por plato y zona</title>
+    <desc id={`${id}-desc`}>Barras apiladas por distrito de Arequipa. Cada color representa un plato.</desc>
+    {
+      data.map((zone, zoneIndex) => {
+        const y = gap + zoneIndex * (barHeight + gap);
+        const rowTotal = totals[zoneIndex];
+        let x = labelWidth;
+        return (
+          <g>
+            <text
+              x="0"
+              y={y + barHeight / 2}
+              dy="0.35em"
+              fill="var(--text)"
+              font-size="13"
+              font-weight="600"
+            >
+              {zone.zone}
+            </text>
+            {dishNames.map((name, dishIndex) => {
+              const value = zone.dishes[name] ?? 0;
+              const segmentWidth = rowTotal > 0 ? (value / maxTotal) * plotWidth : 0;
+              const segmentX = x;
+              x += segmentWidth;
+              return (
+                <g>
+                  <rect
+                    x={segmentX}
+                    y={y}
+                    width={segmentWidth}
+                    height={barHeight}
+                    rx="3"
+                    fill={colors[dishIndex % colors.length]}
+                  />
+                  {segmentWidth > 22 && (
+                    <text
+                      x={segmentX + segmentWidth / 2}
+                      y={y + barHeight / 2}
+                      dy="0.35em"
+                      text-anchor="middle"
+                      fill="var(--bg)"
+                      font-size="11"
+                      font-weight="600"
+                    >
+                      {value}
+                    </text>
+                  )}
+                </g>
+              );
+            })}
+            <text
+              x={labelWidth + plotWidth + 8}
+              y={y + barHeight / 2}
+              dy="0.35em"
+              fill="var(--text-muted)"
+              font-size="13"
+              font-weight="600"
+            >
+              {rowTotal}
+            </text>
+          </g>
+        );
+      })
+    }
+  </svg>
+
+  <div class="chart-legend" aria-label="Leyenda de platos">
+    {
+      dishNames.map((name, index) => (
+        <span class="chart-legend-item">
+          <span
+            class="chart-legend-swatch"
+            style={`background: ${colors[index % colors.length]}`}
+            aria-hidden="true"
+          />
+          {name}
+        </span>
+      ))
+    }
+  </div>
+
+  <details class="chart-data">
+    <summary>Ver datos en tabla</summary>
+    <div
+      class="demo-table-wrapper"
+      tabindex="0"
+      role="region"
+      aria-label="Datos de demanda por plato y zona"
+    >
+      <table class="demo-table">
+        <caption>Demanda por plato y zona (unidades)</caption>
+        <thead>
+          <tr>
+            <th scope="col">Zona</th>
+            {dishNames.map((name) => <th scope="col">{name}</th>)}
+            <th scope="col">Total</th>
+          </tr>
+        </thead>
+        <tbody>
+          {
+            data.map((zone, zoneIndex) => (
+              <tr>
+                <th scope="row" data-label="Zona">
+                  {zone.zone}
+                </th>
+                {dishNames.map((name) => (
+                  <td data-label={name}>{zone.dishes[name] ?? 0}</td>
+                ))}
+                <td data-label="Total">{totals[zoneIndex]}</td>
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </div>
+  </details>
+</figure>

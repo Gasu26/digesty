@@ -1,0 +1,570 @@
+---
+import Base from '../../layouts/Base.astro';
+import Drawer from '../../components/ui/Drawer.astro';
+import Icon from '../../components/ui/Icon.astro';
+import { site } from '../../config/site';
+
+interface Props {
+  title?: string;
+}
+
+const { title } = Astro.props;
+const base = import.meta.env.BASE_URL;
+
+const currentPath = Astro.url.pathname.replace(/\/+$/, '') || '/';
+const normalize = (href: string) => href.replace(/\/+$/, '') || '/';
+const isCurrent = (href: string) => currentPath === normalize(href);
+
+const isAdmin =
+  currentPath === normalize(`${base}admin`) ||
+  currentPath.startsWith(normalize(`${base}admin`) + '/');
+const isClient =
+  currentPath === normalize(`${base}cuenta`) ||
+  currentPath.startsWith(normalize(`${base}cuenta`) + '/');
+
+const adminNav = [
+  { href: `${base}admin`, label: 'Dashboard', icon: 'LayoutDashboard' },
+  { href: `${base}admin/pedidos`, label: 'Pedidos', icon: 'ClipboardList' },
+  { href: `${base}admin/clientes`, label: 'Clientes', icon: 'Users' },
+  { href: `${base}admin/inventario`, label: 'Inventario', icon: 'Package' },
+  { href: `${base}admin/platos`, label: 'Platos', icon: 'UtensilsCrossed' },
+  { href: `${base}admin/pagos`, label: 'Pagos', icon: 'CreditCard' },
+  { href: `${base}admin/suscripciones`, label: 'Suscripciones', icon: 'CalendarDays' },
+  { href: `${base}admin/repartidores`, label: 'Repartidores', icon: 'Truck' },
+  { href: `${base}admin/zonas`, label: 'Zonas', icon: 'MapPin' },
+  { href: `${base}admin/resenas`, label: 'Reseñas', icon: 'Star' },
+  { href: `${base}admin/reportes`, label: 'Reportes', icon: 'ChartBar' },
+  { href: `${base}admin/nutricion`, label: 'Nutrición', icon: 'Apple' },
+  { href: `${base}admin/cancelaciones`, label: 'Cancelaciones', icon: 'Ban' },
+  { href: `${base}admin/documentos-medicos`, label: 'Documentos médicos', icon: 'FileText' },
+  { href: `${base}admin/administradores`, label: 'Administradores', icon: 'ShieldUser' },
+  { href: `${base}admin/configuracion`, label: 'Configuración', icon: 'Settings' },
+];
+
+const clientNav = [
+  { href: `${base}cuenta`, label: 'Panel', icon: 'LayoutDashboard' },
+  { href: `${base}cuenta/pedidos`, label: 'Pedidos', icon: 'ClipboardList' },
+  { href: `${base}cuenta/suscripcion`, label: 'Suscripción', icon: 'CalendarDays' },
+  { href: `${base}cuenta/favoritos`, label: 'Favoritos', icon: 'Heart' },
+  { href: `${base}cuenta/direcciones`, label: 'Direcciones', icon: 'MapPin' },
+  { href: `${base}cuenta/resenas`, label: 'Reseñas', icon: 'Star' },
+  { href: `${base}cuenta/soporte`, label: 'Soporte', icon: 'MessageSquareText' },
+  { href: `${base}cuenta/notificaciones`, label: 'Notificaciones', icon: 'Bell' },
+  { href: `${base}cuenta/documentos-medicos`, label: 'Documentos médicos', icon: 'FileText' },
+  { href: `${base}cuenta/perfil`, label: 'Perfil', icon: 'User' },
+];
+
+const activeNav = isAdmin ? adminNav : isClient ? clientNav : [];
+const activeRole = isAdmin ? 'Equipo' : isClient ? 'Mi cuenta' : '';
+---
+
+<Base title={title}>
+  <div class="dashboard-shell">
+    <header class="dashboard-topbar">
+      <div class="dashboard-topbar-inner">
+        <div class="dashboard-topbar-start">
+          <span class="dashboard-drawer-trigger dashboard-only-mobile">
+            <Drawer id="dashboard-drawer" side="left" triggerLabel="Menú">
+              <nav aria-label="Secciones (móvil)">
+                {
+                  (isAdmin || isClient) && (
+                    <>
+                      <p class="dashboard-sidebar-group" id="mobile-module-sections">
+                        {activeRole}
+                      </p>
+                      <ul class="dashboard-sidebar-menu" aria-labelledby="mobile-module-sections">
+                        {activeNav.map((item) => (
+                          <li>
+                            <a
+                              href={item.href}
+                              class="dashboard-sidebar-link"
+                              aria-current={isCurrent(item.href) ? 'page' : undefined}
+                            >
+                              <Icon name={item.icon} size={18} />
+                              {item.label}
+                            </a>
+                          </li>
+                        ))}
+                      </ul>
+                    </>
+                  )
+                }
+
+                <p class="dashboard-sidebar-group" id="mobile-site-sections">Sitio</p>
+                <ul class="dashboard-sidebar-menu" aria-labelledby="mobile-site-sections">
+                  <li>
+                    <a href={`${base}`} class="dashboard-sidebar-link">
+                      <Icon name="ArrowLeft" size={18} />
+                      Volver al inicio
+                    </a>
+                  </li>
+                  <li>
+                    <button type="button" class="dashboard-sidebar-link dashboard-logout" data-dashboard-logout>
+                      <Icon name="LogOut" size={18} />
+                      Cerrar sesión
+                    </button>
+                  </li>
+                </ul>
+              </nav>
+            </Drawer>
+          </span>
+
+          <a class="dashboard-brand" href={`${base}`}>
+            <span class="dashboard-logo" aria-hidden="true">D</span>
+            <span>{site.name}</span>
+          </a>
+        </div>
+
+        <div class="dashboard-topbar-end">
+          <span class="dashboard-role-badge">
+            <Icon name={isAdmin ? 'ShieldUser' : 'User'} size={14} />
+            {activeRole}
+          </span>
+          <button type="button" class="dashboard-logout desktop-logout" data-dashboard-logout>
+            <Icon name="LogOut" size={16} />
+            <span class="dashboard-only-desktop">Cerrar sesión</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <aside class="dashboard-sidebar dashboard-only-desktop" aria-label="Navegación">
+      <div class="dashboard-sidebar-brand">
+        {site.name}
+        <span>{isAdmin ? 'administración' : 'mi cuenta'}</span>
+      </div>
+
+      <nav aria-label="Secciones">
+        {
+          (isAdmin || isClient) && (
+            <>
+              <p class="dashboard-sidebar-group" id="desktop-module-sections">
+                {activeRole}
+              </p>
+              <ul class="dashboard-sidebar-menu" aria-labelledby="desktop-module-sections">
+                {activeNav.map((item) => (
+                  <li>
+                    <a
+                      href={item.href}
+                      class="dashboard-sidebar-link"
+                      aria-current={isCurrent(item.href) ? 'page' : undefined}
+                    >
+                      <Icon name={item.icon} size={18} />
+                      {item.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )
+        }
+
+        <p class="dashboard-sidebar-group" id="desktop-site-sections">Sitio</p>
+        <ul class="dashboard-sidebar-menu" aria-labelledby="desktop-site-sections">
+          <li>
+            <a href={`${base}`} class="dashboard-sidebar-link">
+              <Icon name="ArrowLeft" size={18} />
+              Volver al inicio
+            </a>
+          </li>
+          <li>
+            <button type="button" class="dashboard-sidebar-link dashboard-logout" data-dashboard-logout>
+              <Icon name="LogOut" size={18} />
+              Cerrar sesión
+            </button>
+          </li>
+        </ul>
+      </nav>
+    </aside>
+
+    <main id="contenido" class="dashboard-main">
+      <slot />
+    </main>
+  </div>
+</Base>
+
+<script>
+  import { logout } from '../../scripts/session';
+
+  document.querySelectorAll('[data-dashboard-logout]').forEach((button) => {
+    button.addEventListener('click', () => {
+      logout();
+    });
+  });
+</script>
+
+<style>
+  .dashboard-shell {
+    display: grid;
+    grid-template-columns: 16.5rem 1fr;
+    grid-template-areas:
+      'topbar topbar'
+      'sidebar main';
+    min-block-size: 100dvh;
+  }
+
+  .dashboard-topbar {
+    grid-area: topbar;
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 50;
+    background: var(--surface);
+    border-block-end: 1px solid var(--border-subtle);
+  }
+
+  .dashboard-topbar-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.75rem 1.25rem;
+  }
+
+  .dashboard-topbar-start {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .dashboard-topbar-end {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .dashboard-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-family: var(--font-display);
+    font-size: 1.35rem;
+    font-weight: 700;
+    color: var(--brand-strong);
+    text-decoration: none;
+  }
+
+  .dashboard-logo {
+    display: grid;
+    place-items: center;
+    inline-size: 2rem;
+    block-size: 2rem;
+    background: var(--brand);
+    color: var(--on-brand);
+    border-radius: var(--radius-sm);
+    font-weight: 800;
+  }
+
+  .dashboard-role-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.35rem 0.75rem;
+    border-radius: 999px;
+    background: var(--secondary);
+    color: var(--secondary-foreground);
+    font-size: 0.85rem;
+    font-weight: 600;
+  }
+
+  .dashboard-logout {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.5rem 0.85rem;
+    font: inherit;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--text);
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+  }
+
+  .dashboard-logout:hover {
+    background: var(--danger-soft);
+    border-color: var(--danger);
+  }
+
+  .dashboard-sidebar {
+    grid-area: sidebar;
+    background: var(--surface);
+    border-inline-end: 1px solid var(--border-subtle);
+    padding: 1.25rem;
+    overflow-y: auto;
+  }
+
+  .dashboard-sidebar-brand {
+    font-family: var(--font-display);
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--brand-strong);
+    margin-block-end: 1.5rem;
+  }
+
+  .dashboard-sidebar-brand span {
+    display: block;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text-muted);
+  }
+
+  .dashboard-sidebar-menu {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+
+  .dashboard-sidebar-link {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.6rem 0.85rem;
+    border-radius: var(--radius-sm);
+    color: var(--text);
+    background: transparent;
+    border: 0;
+    text-decoration: none;
+    font-weight: 500;
+    transition: background-color 0.15s, color 0.15s;
+    cursor: pointer;
+    inline-size: 100%;
+    text-align: start;
+  }
+
+  .dashboard-sidebar-link:hover {
+    background: var(--brand-soft);
+  }
+
+  .dashboard-sidebar-link[aria-current='page'] {
+    background: var(--brand-soft);
+    color: var(--brand-strong);
+  }
+
+  .dashboard-sidebar-group {
+    margin-block: 1.25rem 0.5rem;
+    padding-inline: 0.85rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-muted);
+  }
+
+  .dashboard-main {
+    grid-area: main;
+    padding: 1.5rem;
+    background: var(--bg);
+    min-inline-size: 0;
+  }
+
+  .dashboard-only-mobile {
+    display: none;
+  }
+
+  .dashboard-only-desktop {
+    display: block;
+  }
+
+  /* Backwards-compatible aliases for the deprecated /demo pages. */
+  :global(.demo-section),
+  :global(.dashboard-section) {
+    margin-block-end: 2rem;
+  }
+
+  :global(.demo-page-header),
+  :global(.dashboard-page-header) {
+    margin-block-end: 1.5rem;
+  }
+
+  :global(.demo-page-header h1),
+  :global(.demo-landing h1),
+  :global(.dashboard-page-header h1) {
+    font-family: var(--font-display);
+    margin-block-end: 0.25rem;
+  }
+
+  :global(.demo-page-header p),
+  :global(.dashboard-page-header p) {
+    color: var(--text-muted);
+    margin: 0;
+  }
+
+  :global(.demo-section-title),
+  :global(.dashboard-section-title) {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--text);
+    margin-block: 0 1rem;
+  }
+
+  :global(.demo-card),
+  :global(.dashboard-card) {
+    background: var(--surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius);
+    padding: 1.25rem;
+  }
+
+  :global(.demo-grid),
+  :global(.dashboard-grid) {
+    display: grid;
+    gap: 1rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  }
+
+  :global(.demo-kpi),
+  :global(.dashboard-kpi) {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+
+  :global(.demo-kpi-value),
+  :global(.dashboard-kpi-value) {
+    font-family: var(--font-display);
+    font-size: 2rem;
+    font-weight: 800;
+    color: var(--brand-strong);
+  }
+
+  :global(.demo-kpi-name),
+  :global(.dashboard-kpi-name) {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--text-muted);
+  }
+
+  :global(.demo-kpi-detail),
+  :global(.dashboard-kpi-detail) {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+  }
+
+  :global(.demo-table-wrapper),
+  :global(.dashboard-table-wrapper) {
+    overflow: auto;
+    max-inline-size: 100%;
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+  }
+
+  :global(.demo-table-wrapper:focus-visible),
+  :global(.dashboard-table-wrapper:focus-visible) {
+    outline: 3px solid var(--ring);
+    outline-offset: 2px;
+  }
+
+  :global(.demo-table),
+  :global(.dashboard-table) {
+    inline-size: 100%;
+    border-collapse: collapse;
+    font-size: 0.95rem;
+  }
+
+  :global(.demo-table caption),
+  :global(.dashboard-table caption) {
+    caption-side: top;
+    padding: 0.75rem 1rem;
+    text-align: left;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  :global(.demo-table th),
+  :global(.demo-table td),
+  :global(.dashboard-table th),
+  :global(.dashboard-table td) {
+    padding: 0.75rem 1rem;
+    text-align: left;
+    border-block-end: 1px solid var(--border-subtle);
+    white-space: nowrap;
+  }
+
+  :global(.demo-table thead),
+  :global(.dashboard-table thead) {
+    position: sticky;
+    inset-block-start: 0;
+    background: var(--surface-alt);
+    z-index: 1;
+  }
+
+  :global(.demo-table tbody tr:last-child td),
+  :global(.demo-table tbody tr:last-child th),
+  :global(.dashboard-table tbody tr:last-child td),
+  :global(.dashboard-table tbody tr:last-child th) {
+    border-block-end: 0;
+  }
+
+  :global(.demo-table th),
+  :global(.dashboard-table th) {
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  :global(.demo-table td),
+  :global(.dashboard-table td) {
+    color: var(--text-muted);
+  }
+
+  :global(.status-pill) {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.2rem 0.6rem;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 600;
+  }
+
+  :global(.status-pill--pending) {
+    background: var(--brand-soft);
+    color: var(--brand-strong);
+  }
+
+  :global(.status-pill--confirmed) {
+    background: var(--accent-soft);
+    color: var(--accent-foreground);
+  }
+
+  :global(.status-pill--failed) {
+    background: var(--danger-soft);
+    color: var(--danger);
+  }
+
+  /* Mobile layout */
+  @media (max-width: 768px) {
+    .dashboard-shell {
+      grid-template-columns: 1fr;
+      grid-template-areas:
+        'topbar'
+        'main';
+    }
+
+    .dashboard-only-mobile {
+      display: inline-flex;
+    }
+
+    .dashboard-only-desktop {
+      display: none;
+    }
+
+    .dashboard-main {
+      padding: 1rem;
+    }
+
+    :global(.dashboard-grid) {
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+    }
+
+    :global(.dashboard-kpi-value) {
+      font-size: 1.6rem;
+    }
+  }
+</style>

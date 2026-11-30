@@ -1,0 +1,148 @@
+---
+import { SectionHeader, Card, CardContent } from './ui';
+import { ShieldAlert } from '@lucide/astro';
+
+interface Props {
+  headless?: boolean;
+}
+
+const { headless = false } = Astro.props;
+
+const stages = [
+  {
+    title: 'Completa tu perfil digestivo',
+    text: 'Cuéntanos tus preferencias, restricciones y cómo te sientes después de comer. Puedes adjuntar documentos de referencia.',
+  },
+  {
+    title: 'Recomendaciones preliminares',
+    text: 'Nuestro sistema analiza tu información y genera sugerencias iniciales de almuerzos adaptados a tu perfil.',
+  },
+  {
+    title: 'Revisión profesional',
+    text: 'Un nutricionista revisa, corrige y valida las recomendaciones antes de enviártelas.',
+  },
+  {
+    title: 'Recibe propuestas personalizadas',
+    text: 'Te proponemos almuerzos pensados para ti, con ingredientes y preparaciones que respetan tu digestión.',
+  },
+];
+---
+
+<section id="personalizacion" tabindex="-1" class="section section--alt">
+  <div class="container">
+    {!headless && (
+      <SectionHeader
+        eyebrow="Personalización"
+        title="Un plan hecho para tu digestión"
+        description="Seguimos un flujo claro en el que la tecnología ayuda, pero un nutricionista tiene la última palabra antes de llegar a tu mesa."
+        align="center"
+        class="mx-auto text-center"
+      />
+    )}
+
+    <ol class="stage-grid" role="list">
+      {stages.map((stage, index) => (
+        <li>
+          <Card class="stage-card h-full">
+            <CardContent class="stage-content">
+              <span class="stage-number" aria-hidden="true">{index + 1}</span>
+              <h3>{stage.title}</h3>
+              <p>{stage.text}</p>
+            </CardContent>
+          </Card>
+        </li>
+      ))}
+    </ol>
+
+    <div class="ai-disclaimer">
+      <span class="disclaimer-icon" aria-hidden="true">
+        <ShieldAlert size={24} />
+      </span>
+      <p>
+        <strong>Importante:</strong> la inteligencia artificial nunca diagnostica enfermedades,
+        reemplaza a profesionales de salud ni aprueba autónomamente recomendaciones médicas.
+        Siempre validamos las propuestas con un nutricionista.
+      </p>
+    </div>
+  </div>
+</section>
+
+<style>
+  .stage-grid {
+    display: grid;
+    gap: 1.5rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+    counter-reset: stage;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .stage-card {
+    block-size: 100%;
+  }
+
+  .stage-content {
+    position: relative;
+    padding: 1.75rem;
+    padding-block-start: 4.25rem;
+  }
+
+  .stage-number {
+    position: absolute;
+    inset-block-start: 1.5rem;
+    inset-inline-start: 1.75rem;
+    display: grid;
+    place-items: center;
+    inline-size: 2.25rem;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--brand);
+    color: var(--on-brand);
+    font-weight: 700;
+  }
+
+  .stage-content h3 {
+    margin: 0 0 0.5rem;
+    font-size: 1.15rem;
+  }
+
+  .stage-content p {
+    margin: 0;
+    color: var(--text-muted);
+  }
+
+  .ai-disclaimer {
+    display: flex;
+    gap: 1rem;
+    align-items: flex-start;
+    max-inline-size: 55rem;
+    margin-block-start: 2.5rem;
+    margin-inline: auto;
+    padding: 1.25rem 1.5rem;
+    background: var(--danger-soft);
+    border: 1px solid var(--danger);
+    border-radius: var(--radius);
+    color: var(--text);
+  }
+
+  .disclaimer-icon {
+    flex-shrink: 0;
+    color: var(--danger);
+  }
+
+  .ai-disclaimer p {
+    margin: 0;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .stage-card {
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .stage-card:hover {
+      transform: translateY(-0.25rem);
+      box-shadow: var(--shadow-lg);
+    }
+  }
+</style>

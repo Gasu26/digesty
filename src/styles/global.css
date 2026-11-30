@@ -1,0 +1,280 @@
+@import "tailwindcss";
+@import '@fontsource/geist-sans/400.css';
+@import '@fontsource/geist-sans/500.css';
+@import '@fontsource/geist-sans/600.css';
+@import '@fontsource/geist-sans/700.css';
+@import '@fontsource/geist-pixel/400.css';
+@import './theme.css';
+
+@theme {
+  /* Map shadcn-style primitive tokens to Tailwind utilities.
+   * These are consumed by the UI primitives in src/components/ui/.
+   */
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --radius-sm: var(--radius-sm);
+  --radius-md: var(--radius-md);
+  --radius-lg: var(--radius-lg);
+  --radius-xl: var(--radius-xl);
+
+  --font-sans: var(--font-body);
+  --font-pixel: var(--font-display);
+}
+
+:root {
+  --site-content-width: 84rem;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-padding-block-start: 5rem;
+  -webkit-text-size-adjust: none;
+  text-size-adjust: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+input,
+textarea,
+select,
+[contenteditable] {
+  -webkit-user-select: auto;
+  user-select: auto;
+}
+
+img,
+svg {
+  -webkit-user-drag: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  color: var(--text);
+  background: var(--bg);
+  accent-color: var(--brand);
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  line-height: 1.1;
+  text-wrap: balance;
+  margin-block: 0 0.75rem;
+}
+
+h1 {
+  font-size: clamp(2.4rem, 1.6rem + 3.5vw, 4.2rem);
+}
+
+h2 {
+  font-size: clamp(1.9rem, 1.4rem + 2vw, 2.8rem);
+}
+
+h3 {
+  font-size: 1.3rem;
+}
+
+p {
+  margin-block: 0 1rem;
+  text-wrap: pretty;
+}
+
+a {
+  color: var(--brand-strong);
+  text-underline-offset: 0.2em;
+}
+
+img,
+svg {
+  max-inline-size: 100%;
+  display: block;
+}
+
+:focus-visible {
+  outline: 3px solid var(--accent-legacy);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+::selection {
+  background: var(--brand);
+  color: var(--on-brand);
+}
+
+/* Layout helpers */
+.site-container {
+  inline-size: min(100% - 2.5rem, var(--site-content-width));
+  margin-inline: auto;
+}
+
+/* Compatibility alias for components that still use .container.
+   The explicit max-inline-size beats Tailwind's container utility. */
+.container {
+  inline-size: min(100% - 2.5rem, var(--content-width));
+  margin-inline: auto;
+  max-inline-size: none;
+}
+
+.section {
+  padding-block: var(--space-section);
+}
+
+.section--alt {
+  background: var(--surface-alt);
+}
+
+.eyebrow {
+  display: inline-block;
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent-legacy);
+  margin-block-end: 0.5rem;
+}
+
+.section-intro {
+  max-inline-size: 42rem;
+  margin-block-end: 3rem;
+  color: var(--text-muted);
+}
+
+/* Buttons */
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.85rem 1.5rem;
+  border-radius: 999px;
+  border: 2px solid var(--brand);
+  background: var(--brand);
+  color: var(--on-brand);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.2s, border-color 0.2s, color 0.2s, transform 0.2s;
+}
+
+.button:hover {
+  background: var(--brand-strong);
+  border-color: var(--brand-strong);
+}
+
+.button:active {
+  transform: scale(0.98);
+}
+
+.button--ghost {
+  background: transparent;
+  color: var(--brand-strong);
+}
+
+.button--ghost:hover {
+  background: var(--brand-soft);
+  color: var(--brand-strong);
+}
+
+.button--small {
+  padding: 0.6rem 1rem;
+  font-size: 0.95rem;
+}
+
+.button--light {
+  background: var(--hero-text);
+  border-color: var(--hero-text);
+  color: var(--brand-strong);
+}
+
+.button--light:hover {
+  background: rgb(255 255 255 / 0.9);
+  border-color: rgb(255 255 255 / 0.9);
+}
+
+.button--ghost-light {
+  background: transparent;
+  border-color: var(--hero-text);
+  color: var(--hero-text);
+}
+
+.button--ghost-light:hover {
+  background: rgb(255 255 255 / 0.12);
+}
+
+.visually-hidden:where(:not(:focus-within, :active)) {
+  position: absolute !important;
+  clip-path: inset(50%) !important;
+  overflow: hidden !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  white-space: nowrap !important;
+}
+
+.skip-link {
+  position: absolute;
+  inset-inline-start: 1rem;
+  inset-block-start: -4rem;
+  z-index: 100;
+  padding: 0.75rem 1rem;
+  background: var(--brand);
+  color: var(--on-brand);
+  border-radius: var(--radius-sm);
+}
+
+.skip-link:focus {
+  inset-block-start: 1rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

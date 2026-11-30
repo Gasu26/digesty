@@ -1,0 +1,137 @@
+---
+import DashboardLayout from '../../components/demo/DashboardLayout.astro';
+import { Button, Input, Label } from '../../components/ui';
+---
+
+<DashboardLayout title="Soporte">
+  <div class="dashboard-page-header">
+    <h1>Soporte</h1>
+    <p>Abre un ticket y te responderemos lo antes posible.</p>
+  </div>
+
+  <section class="dashboard-section" aria-labelledby="tickets-heading">
+    <h2 id="tickets-heading" class="dashboard-section-title">Tus tickets</h2>
+    <ul class="ticket-list" data-cuenta-tickets>
+      <li>Cargando…</li>
+    </ul>
+  </section>
+
+  <section class="dashboard-section" aria-labelledby="new-heading">
+    <h2 id="new-heading" class="dashboard-section-title">Nuevo ticket</h2>
+    <div class="dashboard-card">
+      <form class="ticket-form" id="ticket-form" novalidate>
+        <div class="field">
+          <Label for="ticket-subject">Asunto</Label>
+          <Input id="ticket-subject" name="subject" type="text" required placeholder="Ej. Cambio de dirección" />
+        </div>
+        <div class="field">
+          <Label for="ticket-message">Mensaje</Label>
+          <textarea id="ticket-message" name="message" rows="4" required placeholder="Cuéntanos en qué podemos ayudarte"></textarea>
+        </div>
+        <Button type="submit" disabled>Abrir ticket</Button>
+      </form>
+      <p class="form-feedback" role="status" aria-live="polite" data-ticket-feedback></p>
+    </div>
+  </section>
+</DashboardLayout>
+
+<script>
+  import { requireAuth } from '../../scripts/session';
+  import { getTicketsByUser, createTicket } from '../../lib/db';
+
+  async function renderTickets() {
+    const user = await requireAuth('/login', '/cuenta/soporte');
+    const tickets = await getTicketsByUser(user.id);
+    const list = document.querySelector<HTMLElement>('[data-cuenta-tickets]');
+    if (!list) return;
+
+    if (tickets.length === 0) {
+      list.innerHTML = '<li>No tienes tickets abiertos.</li>';
+      return;
+    }
+
+    list.innerHTML = tickets
+      .map(
+        (ticket) => `
+          <li class="dashboard-card">
+            <p class="ticket-subject">${ticket.subject}</p>
+            <p><span class="status-pill status-pill--pending">${ticket.status}</span></p>
+            <p>${ticket.message}</p>
+          </li>
+        `,
+      )
+      .join('');
+  }
+
+  async function init() {
+    await renderTickets();
+
+    const form = document.getElementById('ticket-form') as HTMLFormElement | null;
+    form?.querySelector<HTMLButtonElement>('button[type="submit"]')?.removeAttribute('disabled');
+    const feedback = document.querySelector<HTMLElement>('[data-ticket-feedback]');
+    if (!form) return;
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const user = await requireAuth('/login', '/cuenta/soporte');
+      const subject = form.querySelector<HTMLInputElement>('input[name="subject"]')?.value.trim() ?? '';
+      const message = form.querySelector<HTMLTextAreaElement>('textarea[name="message"]')?.value.trim() ?? '';
+      await createTicket({ userId: user.id, subject, message });
+      form.reset();
+      if (feedback) feedback.textContent = 'Ticket abierto.';
+      await renderTickets();
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+</script>
+
+<style>
+  .ticket-list {
+    display: grid;
+    gap: 1rem;
+    list-style: none;
+    margin: 0 0 1.5rem;
+    padding: 0;
+  }
+
+  .ticket-subject {
+    font-weight: 700;
+    margin-block-end: 0.25rem;
+  }
+
+  .ticket-form {
+    display: grid;
+    gap: 1rem;
+    max-inline-size: 32rem;
+  }
+
+  .field {
+    display: grid;
+    gap: 0.35rem;
+  }
+
+  textarea {
+    font: inherit;
+    font-size: max(1rem, 1em);
+    color: var(--text);
+    background: var(--bg);
+    padding: 0.7rem 0.9rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    inline-size: 100%;
+    resize: vertical;
+    field-sizing: content;
+    min-block-size: 4rem;
+  }
+
+  .form-feedback {
+    margin-block-start: 0.75rem;
+    font-weight: 600;
+    color: var(--success);
+  }
+</style>

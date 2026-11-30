@@ -1,0 +1,91 @@
+---
+import DashboardLayout from '../../components/demo/DashboardLayout.astro';
+import StarRating from '../../components/demo/StarRating.astro';
+import { adminReviews } from '../../data/demo';
+---
+
+<DashboardLayout title="Reseñas — Admin">
+  <div class="dashboard-page-header">
+    <h1>Reseñas de clientes</h1>
+    <p>Opiniones de clientes sobre platos comprados.</p>
+  </div>
+
+  <section class="dashboard-section" aria-labelledby="reviews-heading">
+    <div class="dashboard-card review-summary">
+      <h2 id="reviews-heading" class="visually-hidden">Listado de reseñas</h2>
+      <p>
+        <strong>{adminReviews.length}</strong> reseñas en total · solo se muestran
+        reseñas verificadas por compra.
+      </p>
+    </div>
+
+    <ul class="review-list">
+      {
+        adminReviews.map((review) => (
+          <li class="dashboard-card review-card">
+            <div class="review-header">
+              <span class="review-dish">{review.dish}</span>
+              <StarRating rating={review.rating} />
+            </div>
+            <p class="review-author">Por {review.author}</p>
+            <p class="review-comment">{review.comment}</p>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+<script>
+  import { requireAdmin } from '../../scripts/session';
+  requireAdmin('/login', '/admin/resenas');
+</script>
+</DashboardLayout>
+
+<style>
+  .review-summary {
+    margin-block-end: 1rem;
+  }
+
+  .review-summary p {
+    margin: 0;
+    color: var(--text-muted);
+  }
+
+  .review-list {
+    display: grid;
+    gap: 1rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .review-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .review-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+  .review-dish {
+    font-weight: 700;
+    color: var(--brand-strong);
+  }
+
+  .review-author {
+    margin: 0;
+    font-size: 0.9rem;
+    color: var(--text-muted);
+  }
+
+  .review-comment {
+    margin: 0;
+    color: var(--text);
+  }
+</style>

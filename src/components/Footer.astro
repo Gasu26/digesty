@@ -1,0 +1,262 @@
+---
+import { site } from '../config/site';
+import { Mail, Phone, MapPin } from '@lucide/astro';
+
+const year = new Date().getFullYear();
+const base = import.meta.env.BASE_URL;
+const pageHref = (href: string) => {
+  const cleanBase = base.replace(/\/+$/, '') || '/';
+  const cleanHref = href.replace(/^\/+/, '');
+  return cleanBase === '/' ? `/${cleanHref}` : `${cleanBase}/${cleanHref}`;
+};
+
+const explore = site.nav.filter((item) => item.href !== '/');
+
+const help = [
+  { href: '/preguntas', label: 'Preguntas frecuentes' },
+  { href: '/contacto', label: 'Contacto' },
+  { href: '/nosotros', label: 'Nosotros' },
+];
+
+const legal = [
+  { href: '/terminos', label: 'Términos y condiciones' },
+  { href: '/privacidad', label: 'Política de privacidad' },
+];
+
+const account = [
+  { href: '/cuenta', label: 'Mi cuenta' },
+  { href: '/login', label: 'Iniciar sesión' },
+  { href: '/registro', label: 'Crear cuenta' },
+  { href: '/login', label: 'Acceso del equipo' },
+];
+---
+
+<footer class="site-footer">
+  <div class="container footer-grid">
+    <div class="footer-brand-col">
+      <p class="footer-brand">{site.name}</p>
+      <p class="footer-tagline">{site.tagline}.</p>
+      <p class="footer-meta">
+        <MapPin size={18} aria-hidden="true" />
+        {site.contact.city}
+      </p>
+    </div>
+
+    <div>
+      <h2 class="footer-heading">Explorar</h2>
+      <ul>
+        {explore.map((link) => (
+          <li><a href={pageHref(link.href)}>{link.label}</a></li>
+        ))}
+      </ul>
+    </div>
+
+    <div>
+      <h2 class="footer-heading">Ayuda</h2>
+      <ul>
+        {help.map((link) => (
+          <li><a href={pageHref(link.href)}>{link.label}</a></li>
+        ))}
+      </ul>
+    </div>
+
+    <div>
+      <h2 class="footer-heading">Legal</h2>
+      <ul>
+        {legal.map((link) => (
+          <li><a href={pageHref(link.href)}>{link.label}</a></li>
+        ))}
+      </ul>
+    </div>
+
+    <div>
+      <h2 class="footer-heading">Tu cuenta</h2>
+      <ul>
+        {account.map((link) => (
+          <li><a href={pageHref(link.href)}>{link.label}</a></li>
+        ))}
+      </ul>
+    </div>
+
+    <div>
+      <h2 class="footer-heading">Contacto</h2>
+      <ul class="footer-contact-list">
+        <li>
+          <a class="contact-row" href={`mailto:${site.contact.email}`}>
+            <span class="contact-icon contact-icon--mail" aria-hidden="true">
+              <Mail size={20} />
+            </span>
+            <span class="contact-text">
+              {site.contact.email.split('@')[0]}<wbr />@{site.contact.email.split('@')[1]}
+            </span>
+          </a>
+        </li>
+        <li>
+          <a class="contact-row" href={site.contact.instagramUrl} rel="noopener" target="_blank">
+            <span class="contact-icon contact-icon--instagram" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="2" y="2" width="20" height="20" rx="5" ry="5" />
+                <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+                <line x1="17.5" y1="6.5" x2="17.51" y2="6.5" />
+              </svg>
+            </span>
+            <span class="contact-text">{site.contact.instagram}</span>
+          </a>
+        </li>
+        <li>
+          <span class="contact-row">
+            <span class="contact-icon" aria-hidden="true">
+              <Phone size={20} />
+            </span>
+            <span class="contact-text">{site.contact.whatsappLabel}</span>
+          </span>
+        </li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="container footer-bottom">
+    <p>© {year} {site.name}. Todos los derechos reservados.</p>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    padding-block: 3rem 2rem;
+    background: var(--surface-alt);
+    color: var(--text);
+    border-block-start: 1px solid var(--border-subtle);
+  }
+
+  .footer-grid {
+    display: grid;
+    gap: 2rem;
+    grid-template-columns: 1.5fr repeat(4, 1fr);
+  }
+
+  .footer-grid ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .footer-grid a,
+  .footer-grid li > span {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding-block: 0.25rem;
+    color: var(--text-muted);
+    text-decoration: none;
+  }
+
+  .footer-grid a:hover {
+    color: var(--brand-strong);
+    text-decoration: underline;
+  }
+
+  .footer-heading {
+    font-family: var(--font-display);
+    font-size: 1.05rem;
+    margin-block-end: 0.75rem;
+    color: var(--text);
+  }
+
+  .footer-brand {
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--brand-strong);
+    margin: 0;
+  }
+
+  .footer-tagline {
+    color: var(--text-muted);
+    margin-block: 0.5rem 0;
+  }
+
+  .footer-meta {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    color: var(--text-muted);
+    margin-block-start: 0.5rem;
+  }
+
+  .footer-contact-list {
+    display: grid;
+    gap: 0.35rem;
+  }
+
+  .contact-row {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding-block: 0.25rem;
+    color: var(--text-muted);
+    text-decoration: none;
+  }
+
+  .contact-row:hover {
+    color: var(--brand-strong);
+  }
+
+  .contact-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: 1.5rem;
+    flex-shrink: 0;
+    color: var(--brand-strong);
+  }
+
+  .contact-icon--mail {
+    color: var(--brand);
+  }
+
+  .contact-icon svg {
+    inline-size: 1.25rem;
+    block-size: 1.25rem;
+  }
+
+  .contact-text {
+    word-break: normal;
+    overflow-wrap: anywhere;
+    hyphens: none;
+  }
+
+  .footer-bottom {
+    margin-block-start: 2.5rem;
+    padding-block-start: 1.5rem;
+    border-block-start: 1px solid var(--border-subtle);
+    text-align: center;
+    font-size: 0.9rem;
+    color: var(--text-muted);
+  }
+
+  .footer-bottom p {
+    margin: 0;
+  }
+
+  @media (max-width: 1024px) {
+    .footer-grid {
+      grid-template-columns: 1.5fr repeat(3, 1fr);
+    }
+  }
+
+  @media (max-width: 900px) {
+    .footer-grid {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .footer-brand-col {
+      grid-column: 1 / -1;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .footer-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

@@ -1,0 +1,242 @@
+---
+import DashboardLayout from '../../components/demo/DashboardLayout.astro';
+import Icon from '../../components/ui/Icon.astro';
+import { clientAddresses } from '../../data/demo';
+
+const labelIcons: Record<string, string> = {
+  Casa: 'Building',
+  Universidad: 'GraduationCap',
+  Trabajo: 'Briefcase',
+};
+---
+
+<DashboardLayout title="Direcciones — Cliente">
+  <div class="dashboard-page-header">
+    <h1>Mis direcciones</h1>
+    <p>Direcciones guardadas en este navegador. Ningún cambio se almacena.</p>
+  </div>
+
+  <section class="dashboard-section" aria-labelledby="saved-heading">
+    <h2 id="saved-heading" class="dashboard-section-title">Direcciones registradas</h2>
+    <ul class="address-list">
+      {
+        clientAddresses.map((address) => (
+          <li class="dashboard-card address-card">
+            <div class="address-icon" aria-hidden="true">
+              <Icon name={labelIcons[address.label] ?? 'MapPin'} size={24} />
+            </div>
+            <div class="address-body">
+              <h3>{address.label}</h3>
+              <p>{address.address}</p>
+              <p class="address-reference">Ref.: {address.reference}</p>
+            </div>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <section class="dashboard-section" aria-labelledby="add-heading">
+    <h2 id="add-heading" class="dashboard-section-title">Agregar dirección</h2>
+    <div class="dashboard-card">
+      <form class="address-form" id="add-address-form">
+        <p class="dashboard-hint">Formulario de solo visualización: aún no guarda direcciones.</p>
+
+        <label for="add-address-label">Etiqueta</label>
+        <input
+          id="add-address-label"
+          name="label"
+          type="text"
+          placeholder="Ej. Casa, Universidad, Trabajo"
+          required
+        />
+
+        <label for="add-address-line">Dirección completa</label>
+        <input
+          id="add-address-line"
+          name="address"
+          type="text"
+          placeholder="Calle, número, distrito"
+          required
+        />
+
+        <label for="add-address-reference">Referencia</label>
+        <input
+          id="add-address-reference"
+          name="reference"
+          type="text"
+          placeholder="Portón, timbre, oficina..."
+        />
+
+        <button type="submit" class="button" disabled>Agregar dirección</button>
+
+        <p class="form-feedback" role="status" aria-live="polite" hidden>
+          Dirección agregada: aún no se guarda información.
+        </p>
+      </form>
+    </div>
+  </section>
+
+  <section class="dashboard-section" aria-labelledby="edit-heading">
+    <h2 id="edit-heading" class="dashboard-section-title">Editar dirección</h2>
+    <div class="dashboard-card">
+      <form class="address-form" id="edit-address-form">
+        <label for="edit-address-select">Dirección a editar</label>
+        <select id="edit-address-select" name="addressId" required>
+          <option value="">Selecciona una dirección</option>
+          {
+            clientAddresses.map((address) => (
+              <option value={address.id}>{address.label}</option>
+            ))
+          }
+        </select>
+
+        <label for="edit-address-line">Dirección completa</label>
+        <input
+          id="edit-address-line"
+          name="address"
+          type="text"
+          placeholder="Actualiza la dirección"
+          required
+        />
+
+        <label for="edit-address-reference">Referencia</label>
+        <input
+          id="edit-address-reference"
+          name="reference"
+          type="text"
+          placeholder="Actualiza la referencia"
+        />
+
+        <button type="submit" class="button" disabled>Guardar cambios</button>
+
+        <p class="form-feedback" role="status" aria-live="polite" hidden>
+          Cambio guardado: aún no se actualiza la información.
+        </p>
+      </form>
+    </div>
+  </section>
+<script>
+  import { requireAuth } from '../../scripts/session';
+  requireAuth('/login', '/cuenta/direcciones');
+</script>
+</DashboardLayout>
+
+<script>
+  document.querySelectorAll('.address-form').forEach((form) => {
+    const submitBtn = form.querySelector<HTMLButtonElement>('button[type="submit"]');
+    if (submitBtn) submitBtn.disabled = false;
+
+    const feedback = form.querySelector('.form-feedback');
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      if (feedback) feedback.removeAttribute('hidden');
+      form.reset();
+    });
+  });
+</script>
+
+<style>
+  .dashboard-page-header {
+    margin-block-end: 1.5rem;
+  }
+
+  .dashboard-page-header h1 {
+    margin-block-end: 0.25rem;
+  }
+
+  .dashboard-page-header p {
+    color: var(--text-muted);
+    margin: 0;
+  }
+
+  .address-list {
+    display: grid;
+    gap: 1rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .address-card {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+  }
+
+  .address-icon {
+    display: grid;
+    place-items: center;
+    inline-size: 2.5rem;
+    block-size: 2.5rem;
+    border-radius: var(--radius-sm);
+    background: var(--brand-soft);
+    color: var(--brand-strong);
+    flex-shrink: 0;
+  }
+
+  .address-body h3 {
+    margin-block: 0 0.35rem;
+    font-size: 1.1rem;
+    color: var(--brand-strong);
+  }
+
+  .address-body p {
+    margin: 0;
+    color: var(--text);
+  }
+
+  .address-reference {
+    font-size: 0.9rem;
+    color: var(--text-muted);
+    margin-block-start: 0.35rem !important;
+  }
+
+  .address-form {
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+    max-inline-size: 32rem;
+  }
+
+  .address-form label {
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .address-form input,
+  .address-form select {
+    padding: 0.65rem 0.85rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--text);
+    font: inherit;
+  }
+
+  .address-form input:focus-visible,
+  .address-form select:focus-visible {
+    outline: 3px solid var(--ring);
+    outline-offset: 2px;
+  }
+
+  .form-feedback {
+    margin: 0;
+    padding: 0.75rem 1rem;
+    border-radius: var(--radius-sm);
+    background: var(--accent-soft);
+    color: var(--accent-foreground);
+    font-weight: 600;
+  }
+
+  .form-feedback[hidden] {
+    display: none;
+  }
+
+  .dashboard-hint {
+    color: var(--text-muted);
+    font-size: 0.95rem;
+    margin: 0;
+  }
+</style>

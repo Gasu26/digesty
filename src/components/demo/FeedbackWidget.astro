@@ -1,0 +1,150 @@
+---
+import Icon from '../ui/Icon.astro';
+
+const id = Math.random().toString(36).slice(2);
+
+const moods = [
+  { icon: 'FaceAngry', label: 'Muy incómodo' },
+  { icon: 'FaceSlightlyFrowning', label: 'Incómodo' },
+  { icon: 'FaceNeutral', label: 'Neutral' },
+  { icon: 'FaceSlightlySmiling', label: 'Cómodo' },
+  { icon: 'FaceGrinning', label: 'Muy cómodo' },
+];
+---
+
+<form class="feedback-widget" id={`feedback-${id}`}>
+  <p class="feedback-label">
+    <label for={`feedback-note-${id}`}>¿Cómo te sentiste con tu almuerzo?</label>
+    <span class="feedback-hint">Tu respuesta es retroalimentación, no diagnóstico.</span>
+  </p>
+
+  <div class="feedback-faces" role="group" aria-label="Selecciona una carita">
+    {
+      moods.map((mood, index) => (
+        <label class="feedback-face" title={mood.label}>
+          <input type="radio" name={`mood-${id}`} value={index + 1} />
+          <Icon name={mood.icon} size={24} />
+          <span class="visually-hidden">
+            {mood.label} — nivel {index + 1}
+          </span>
+        </label>
+      ))
+    }
+  </div>
+
+  <textarea
+    id={`feedback-note-${id}`}
+    name="note"
+    rows="3"
+    placeholder="Opcional: cuéntanos qué notaste..."
+  />
+
+  <button type="submit" class="button" disabled>Enviar retroalimentación</button>
+
+  <p class="feedback-thanks" role="status" aria-live="polite" hidden>
+    Gracias por tu retroalimentación. La usamos para mejorar nuestros menús.
+  </p>
+</form>
+
+<script>
+  document.querySelectorAll('.feedback-widget').forEach((form) => {
+    const submitBtn = form.querySelector<HTMLButtonElement>('button[type="submit"]');
+    if (submitBtn) submitBtn.disabled = false;
+
+    const thanks = form.querySelector('.feedback-thanks');
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      if (thanks) thanks.removeAttribute('hidden');
+      form.reset();
+    });
+  });
+</script>
+
+<style>
+  .feedback-widget {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .feedback-label {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    margin: 0;
+  }
+
+  .feedback-label label {
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .feedback-hint {
+    font-size: 0.9rem;
+    color: var(--text-muted);
+  }
+
+  .feedback-faces {
+    display: flex;
+    gap: 0.5rem;
+  }
+
+  .feedback-face {
+    display: grid;
+    place-items: center;
+    inline-size: 2.75rem;
+    block-size: 2.75rem;
+    border-radius: var(--radius-sm);
+    background: var(--surface-alt);
+    border: 1px solid var(--border-subtle);
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: background-color 0.15s, border-color 0.15s, color 0.15s;
+  }
+
+  .feedback-face input {
+    position: absolute;
+    opacity: 0;
+    inline-size: 1px;
+    block-size: 1px;
+  }
+
+  .feedback-face:has(input:focus-visible) {
+    outline: 3px solid var(--ring);
+    outline-offset: 2px;
+  }
+
+  .feedback-face:has(input:checked) {
+    background: var(--brand-soft);
+    border-color: var(--brand);
+    color: var(--brand-strong);
+  }
+
+  .feedback-widget textarea {
+    padding: 0.75rem 1rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--text);
+    font: inherit;
+    resize: vertical;
+  }
+
+  .feedback-widget textarea:focus-visible {
+    outline: 3px solid var(--ring);
+    outline-offset: 2px;
+  }
+
+  .feedback-thanks {
+    margin: 0;
+    padding: 0.75rem 1rem;
+    border-radius: var(--radius-sm);
+    background: var(--accent-soft);
+    color: var(--accent-foreground);
+    font-weight: 600;
+  }
+
+  .feedback-thanks[hidden] {
+    display: none;
+  }
+</style>

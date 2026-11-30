@@ -1,0 +1,136 @@
+---
+import DashboardLayout from '../../components/demo/DashboardLayout.astro';
+import Icon from '../../components/ui/Icon.astro';
+import { formatSoles } from '../../config/site';
+import { adminPayments } from '../../data/demo';
+
+const formatMoney = (amount: number) => formatSoles(amount);
+
+const methodIcon: Record<string, string> = {
+  Yape: 'Smartphone',
+  Plin: 'Smartphone',
+  Tarjeta: 'CreditCard',
+  Transferencia: 'Landmark',
+  Efectivo: 'Banknote',
+};
+---
+
+<DashboardLayout title="Pagos — Admin">
+  <div class="dashboard-page-header">
+    <h1>Pagos y comprobantes</h1>
+    <p>Registro de pagos confirmados, pendientes y fallidos.</p>
+  </div>
+
+  <section class="dashboard-section" aria-labelledby="summary-heading">
+    <h2 id="summary-heading" class="dashboard-section-title">Resumen</h2>
+    <div class="dashboard-grid">
+      <div class="dashboard-card dashboard-kpi">
+        <span class="dashboard-kpi-value">
+          {formatMoney(
+            adminPayments
+              .filter((p) => p.status === 'confirmado')
+              .reduce((sum, p) => sum + p.amount, 0),
+          )}
+        </span>
+        <span class="dashboard-kpi-name">Confirmado hoy</span>
+      </div>
+      <div class="dashboard-card dashboard-kpi">
+        <span class="dashboard-kpi-value">
+          {adminPayments.filter((p) => p.status === 'pendiente').length}
+        </span>
+        <span class="dashboard-kpi-name">Pendientes</span>
+      </div>
+      <div class="dashboard-card dashboard-kpi">
+        <span class="dashboard-kpi-value">
+          {adminPayments.filter((p) => p.status === 'fallido').length}
+        </span>
+        <span class="dashboard-kpi-name">Fallidos</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="dashboard-section" aria-labelledby="payments-heading">
+    <h2 id="payments-heading" class="dashboard-section-title">Transacciones</h2>
+    <div
+      class="dashboard-table-wrapper"
+      tabindex="0"
+      role="region"
+      aria-labelledby="payments-caption"
+    >
+      <table class="dashboard-table">
+        <caption id="payments-caption">Pagoss</caption>
+        <thead>
+          <tr>
+            <th scope="col">ID</th>
+            <th scope="col">Pedido</th>
+            <th scope="col">Cliente</th>
+            <th scope="col">Método</th>
+            <th scope="col">Monto</th>
+            <th scope="col">Estado</th>
+            <th scope="col">Comprobante / motivo</th>
+          </tr>
+        </thead>
+        <tbody>
+          {
+            adminPayments.map((payment) => (
+              <tr>
+                <td data-label="ID">{payment.id}</td>
+                <td data-label="Pedido">{payment.orderId}</td>
+                <td data-label="Cliente">{payment.client}</td>
+                <td data-label="Método">
+                  <span class="method-cell">
+                    <Icon name={methodIcon[payment.method]} size={16} />
+                    {payment.method}
+                  </span>
+                </td>
+                <td data-label="Monto">{formatMoney(payment.amount)}</td>
+                <td data-label="Estado">
+                  <span
+                    class:list={[
+                      'status-pill',
+                      payment.status === 'confirmado'
+                        ? 'status-pill--confirmed'
+                        : payment.status === 'pendiente'
+                          ? 'status-pill--pending'
+                          : 'status-pill--failed',
+                    ]}
+                  >
+                    {payment.status}
+                  </span>
+                </td>
+                <td data-label="Comprobante / motivo">
+                  {payment.voucher ?? payment.failureReason ?? '—'}
+                </td>
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+<script>
+  import { requireAdmin } from '../../scripts/session';
+  requireAdmin('/login', '/admin/pagos');
+</script>
+</DashboardLayout>
+
+<style>
+  .dashboard-page-header {
+    margin-block-end: 1.5rem;
+  }
+
+  .dashboard-page-header h1 {
+    margin-block-end: 0.25rem;
+  }
+
+  .dashboard-page-header p {
+    color: var(--text-muted);
+    margin: 0;
+  }
+
+  .method-cell {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+  }
+</style>

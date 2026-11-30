@@ -1,0 +1,12 @@
+---
+import { cn } from './_utils';
+
+export interface Props extends astroHTML.JSX.HTMLAttributes {}
+
+const { class: className, ...rest } = Astro.props;
+const classes = cn('text-sm text-muted-foreground', className);
+---
+
+<p class={classes} {...rest}>
+  <slot />
+</p>

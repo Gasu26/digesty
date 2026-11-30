@@ -1,0 +1,559 @@
+---
+import Base from '../layouts/Base.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { Card, CardContent, Button, Input, Label } from '../components/ui';
+import { UserPlus, Eye, EyeOff, CheckCircle2, ShieldCheck, ArrowRight, ArrowLeft } from '@lucide/astro';
+
+const title = 'Crear cuenta';
+const base = import.meta.env.BASE_URL;
+const cleanBase = base.replace(/\/+$/, '') || '/';
+const loginHref = `${cleanBase === '/' ? '/login' : `${cleanBase}/login`}`;
+const cuentaHref = `${cleanBase === '/' ? '/cuenta' : `${cleanBase}/cuenta`}`;
+---
+
+<Base title={title}>
+  <Header />
+  <main id="contenido">
+    <div class="container auth-layout">
+      <div class="auth-split">
+        <div class="auth-brand">
+          <h1 class="auth-brand-title">Únete a Digesty</h1>
+          <p class="auth-brand-lead">
+            Crea tu cuenta y empieza a recibir almuerzos personalizados para tu digestión.
+          </p>
+          <ul class="auth-benefits" role="list">
+            <li><ShieldCheck size={18} aria-hidden="true" /> Perfil digestivo guardado de forma segura</li>
+            <li><CheckCircle2 size={18} aria-hidden="true" /> Pedidos visibles en tu panel</li>
+            <li><CheckCircle2 size={18} aria-hidden="true" /> Recomendaciones según tus restricciones</li>
+          </ul>
+        </div>
+
+        <Card class="auth-card">
+          <CardContent class="auth-card-content">
+            <div id="signup-step-1" class="auth-step">
+              <h2 class="auth-title">Crea tu cuenta</h2>
+              <p class="auth-lead">Completa tus datos para empezar.</p>
+
+              <form class="auth-form" id="signup-step-1-form" data-cuenta={cuentaHref} novalidate>
+                <div class="field">
+                  <Label for="signup-name">Nombres y apellidos</Label>
+                  <Input
+                    id="signup-name"
+                    name="name"
+                    type="text"
+                    autocomplete="name"
+                    required
+                    placeholder="Ej. Ana Pérez"
+                    data-error="signup-name-error"
+                  />
+                  <p id="signup-name-error" class="error-msg">Escribe tu nombre completo.</p>
+                </div>
+
+                <div class="field">
+                  <Label for="signup-email">Correo electrónico</Label>
+                  <Input
+                    id="signup-email"
+                    name="email"
+                    type="email"
+                    autocomplete="username"
+                    spellcheck="false"
+                    required
+                    placeholder="tu@correo.example"
+                    data-error="signup-email-error"
+                  />
+                  <p id="signup-email-error" class="error-msg">Escribe un correo válido.</p>
+                </div>
+
+                <div class="field">
+                  <Label for="signup-password">Contraseña</Label>
+                  <div class="password-field">
+                    <Input
+                      id="signup-password"
+                      name="password"
+                      type="password"
+                      autocomplete="new-password"
+                      minlength="8"
+                      required
+                      placeholder="Mínimo 8 caracteres"
+                      data-error="signup-password-error"
+                    />
+                    <button
+                      class="password-toggle"
+                      type="button"
+                      data-toggle-password="signup-password"
+                      aria-label="Mostrar contraseña"
+                      aria-pressed="false"
+                    >
+                      <span class="toggle-icon toggle-icon--show"><Eye size={18} /></span>
+                      <span class="toggle-icon toggle-icon--hide" hidden><EyeOff size={18} /></span>
+                    </button>
+                  </div>
+                  <div class="strength-meter" aria-label="Fortaleza de la contraseña">
+                    <div class="strength-meter__bar" data-strength-bar></div>
+                  </div>
+                  <p class="strength-text" data-strength-text></p>
+                  <p id="signup-password-error" class="error-msg">Usa al menos 8 caracteres.</p>
+                </div>
+
+                <div class="field">
+                  <Label for="signup-phone">Celular</Label>
+                  <Input
+                    id="signup-phone"
+                    name="phone"
+                    type="tel"
+                    autocomplete="tel"
+                    required
+                    placeholder="+51 900 000 000"
+                    data-error="signup-phone-error"
+                  />
+                  <p id="signup-phone-error" class="error-msg">Escribe tu número de celular.</p>
+                </div>
+
+                <Button type="button" class="auth-submit" data-go-step-2>
+                  Continuar
+                  <ArrowRight size={16} aria-hidden="true" />
+                </Button>
+              </form>
+            </div>
+
+            <div id="signup-step-2" class="auth-step" hidden>
+              <button type="button" class="back-link" data-back-step-1>
+                <ArrowLeft size={16} aria-hidden="true" /> Volver
+              </button>
+              <h2 class="auth-title">Datos de entrega</h2>
+              <p class="auth-lead">¿Dónde entregamos tus almuerzos?</p>
+
+              <form class="auth-form" id="signup-form" novalidate>
+                <div class="field">
+                  <Label for="signup-city">Ciudad</Label>
+                  <Input
+                    id="signup-city"
+                    name="city"
+                    type="text"
+                    autocomplete="address-level2"
+                    required
+                    placeholder="Ej. Arequipa"
+                    data-error="signup-city-error"
+                  />
+                  <p id="signup-city-error" class="error-msg">Escribe tu ciudad.</p>
+                </div>
+
+                <div class="field">
+                  <Label for="signup-address">Dirección de entrega</Label>
+                  <textarea
+                    id="signup-address"
+                    name="address"
+                    rows="3"
+                    autocomplete="street-address"
+                    required
+                    placeholder="Calle, número, distrito, referencia"
+                    data-error="signup-address-error"
+                  ></textarea>
+                  <p id="signup-address-error" class="error-msg">Escribe tu dirección de entrega.</p>
+                </div>
+
+                <div class="field field--checkbox">
+                  <input id="signup-consent" name="consent" type="checkbox" required />
+                  <Label for="signup-consent">
+                    Acepto el tratamiento de mi información conforme a los
+                    <a href={`${base}terminos`}>Términos de uso</a> y la
+                    <a href={`${base}privacidad`}>Política de privacidad</a>.
+                  </Label>
+                </div>
+
+                <Button type="submit" class="auth-submit" disabled>
+                  <UserPlus size={16} aria-hidden="true" />
+                  Crear cuenta
+                </Button>
+              </form>
+            </div>
+
+            <div id="signup-success" class="auth-success" hidden>
+              <div class="success-icon" aria-hidden="true">
+                <CheckCircle2 size={56} />
+              </div>
+              <h2 class="auth-title">¡Cuenta creada!</h2>
+              <p class="auth-lead">Estamos preparando tu panel...</p>
+            </div>
+
+            <p class="auth-switch">
+              ¿Ya tienes cuenta? <a href={loginHref}>Iniciar sesión</a>
+            </p>
+
+            <div class="auth-status" role="status" aria-live="polite" aria-atomic="true"></div>
+          </CardContent>
+        </Card>
+      </div>
+    </div>
+  </main>
+  <Footer />
+</Base>
+
+<script>
+  import { createUser, saveProfile } from '../lib/db';
+  import { login } from '../scripts/session';
+
+  const step1 = document.getElementById('signup-step-1');
+  const step2 = document.getElementById('signup-step-2');
+  const success = document.getElementById('signup-success');
+  const form1 = document.getElementById('signup-step-1-form') as HTMLFormElement | null;
+  const form2 = document.getElementById('signup-form') as HTMLFormElement | null;
+  form2?.querySelector<HTMLButtonElement>('button[type="submit"]')?.removeAttribute('disabled');
+  const goStep2 = document.querySelector<HTMLButtonElement>('[data-go-step-2]');
+  const backStep1 = document.querySelector<HTMLButtonElement>('[data-back-step-1]');
+  const status = document.querySelector<HTMLElement>('.auth-status');
+
+  function showStep(step: 1 | 2 | 'success') {
+    if (step1) step1.hidden = step !== 1;
+    if (step2) step2.hidden = step !== 2;
+    if (success) success.hidden = step !== 'success';
+  }
+
+  function setError(message: string) {
+    if (status) {
+      status.textContent = message;
+      status.classList.add('auth-status--error');
+    }
+  }
+
+  function clearError() {
+    if (status) {
+      status.textContent = '';
+      status.classList.remove('auth-status--error');
+    }
+  }
+
+  document.querySelectorAll<HTMLButtonElement>('[data-toggle-password]').forEach((button) => {
+    button.addEventListener('click', () => {
+      const inputId = button.getAttribute('data-toggle-password');
+      const input = inputId ? document.getElementById(inputId) : null;
+      if (!(input instanceof HTMLInputElement)) return;
+      const show = input.type === 'password';
+      input.type = show ? 'text' : 'password';
+      button.setAttribute('aria-pressed', String(show));
+      button.setAttribute('aria-label', show ? 'Ocultar contraseña' : 'Mostrar contraseña');
+      const showIcon = button.querySelector<HTMLElement>('.toggle-icon--show');
+      const hideIcon = button.querySelector<HTMLElement>('.toggle-icon--hide');
+      if (showIcon) showIcon.hidden = show;
+      if (hideIcon) hideIcon.hidden = !show;
+    });
+  });
+
+  const passwordInput = document.getElementById('signup-password') as HTMLInputElement | null;
+  const strengthBar = document.querySelector<HTMLElement>('[data-strength-bar]');
+  const strengthText = document.querySelector<HTMLElement>('[data-strength-text]');
+
+  function scorePassword(value: string): number {
+    let score = 0;
+    if (value.length >= 8) score += 1;
+    if (value.length >= 12) score += 1;
+    if (/[A-Z]/.test(value)) score += 1;
+    if (/[0-9]/.test(value)) score += 1;
+    if (/[^A-Za-z0-9]/.test(value)) score += 1;
+    return score;
+  }
+
+  function updateStrength() {
+    const value = passwordInput?.value ?? '';
+    const score = scorePassword(value);
+    const labels = ['Muy débil', 'Débil', 'Regular', 'Buena', 'Fuerte', 'Muy fuerte'];
+    const widths = ['0%', '20%', '40%', '60%', '80%', '100%'];
+    const classes = ['strength--0', 'strength--1', 'strength--2', 'strength--3', 'strength--4', 'strength--5'];
+    if (strengthBar) {
+      strengthBar.style.width = widths[score];
+      strengthBar.className = `strength-meter__bar ${classes[score]}`;
+    }
+    if (strengthText) {
+      strengthText.textContent = value ? labels[score] : '';
+    }
+  }
+
+  passwordInput?.addEventListener('input', updateStrength);
+
+  goStep2?.addEventListener('click', () => {
+    clearError();
+    if (!form1 || !form1.checkValidity()) {
+      form1?.reportValidity();
+      return;
+    }
+    showStep(2);
+  });
+
+  backStep1?.addEventListener('click', () => showStep(1));
+
+  form2?.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    clearError();
+    if (!form1 || !form2) return;
+    if (!form2.checkValidity()) {
+      form2.reportValidity();
+      return;
+    }
+
+    const name = form1.querySelector<HTMLInputElement>('input[name="name"]')?.value.trim() ?? '';
+    const email = form1.querySelector<HTMLInputElement>('input[name="email"]')?.value.trim() ?? '';
+    const password = form1.querySelector<HTMLInputElement>('input[name="password"]')?.value ?? '';
+    const phone = form1.querySelector<HTMLInputElement>('input[name="phone"]')?.value.trim() ?? '';
+    const city = form2.querySelector<HTMLInputElement>('input[name="city"]')?.value.trim() ?? '';
+    const address = form2.querySelector<HTMLTextAreaElement>('textarea[name="address"]')?.value.trim() ?? '';
+
+    try {
+      const user = await createUser({ email, name, password, phone, city, address });
+      // Seed an empty profile so the user can fill it later from the questionnaire.
+      await saveProfile(user.id, {
+        conditions: [],
+        allergies: [],
+        intolerances: [],
+        preferences: [],
+        avoidFoods: [],
+      });
+      await login(email, password, true);
+      showStep('success');
+      const cuentaHref = form1.dataset.cuenta || '/cuenta';
+      window.location.href = cuentaHref;
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'No se pudo crear la cuenta.';
+      setError(message);
+    }
+  });
+</script>
+
+<style>
+  .auth-layout {
+    padding-block: var(--space-section);
+  }
+
+  .auth-split {
+    display: grid;
+    gap: 2rem;
+    grid-template-columns: 1fr;
+    align-items: start;
+    max-inline-size: 72rem;
+    margin-inline: auto;
+  }
+
+  @media (min-width: 900px) {
+    .auth-split {
+      grid-template-columns: 1fr 1.1fr;
+    }
+  }
+
+  .auth-brand {
+    padding: clamp(1.5rem, 5vw, 3rem);
+    color: var(--on-brand);
+    background: linear-gradient(135deg, var(--brand-strong), var(--brand));
+    border-radius: var(--radius);
+  }
+
+  .auth-brand-title {
+    font-family: var(--font-display);
+    font-size: clamp(1.75rem, 5vw, 2.75rem);
+    margin-block-end: 0.75rem;
+  }
+
+  .auth-brand-lead {
+    font-size: 1.1rem;
+    margin-block-end: 1.5rem;
+    opacity: 0.95;
+  }
+
+  .auth-benefits {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  .auth-benefits li {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .auth-card {
+    max-inline-size: 32rem;
+    margin-inline: auto;
+    inline-size: 100%;
+  }
+
+  .auth-card-content {
+    padding: clamp(1.5rem, 5vw, 2.5rem);
+  }
+
+  .auth-step[hidden] {
+    display: none;
+  }
+
+  .auth-title {
+    font-size: 1.6rem;
+    color: var(--brand-strong);
+    margin-block-end: 0.25rem;
+  }
+
+  .auth-lead {
+    color: var(--text-muted);
+    margin-block-end: 1.5rem;
+  }
+
+  .auth-form {
+    display: grid;
+    gap: 1.25rem;
+  }
+
+  .field {
+    display: grid;
+    gap: 0.35rem;
+  }
+
+  .field--checkbox {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.6rem;
+  }
+
+  .field--checkbox input {
+    margin-block-start: 0.3rem;
+    inline-size: 1.15rem;
+    block-size: 1.15rem;
+    accent-color: var(--brand);
+  }
+
+  .field--checkbox label {
+    font-weight: 400;
+    margin: 0;
+  }
+
+  .password-field {
+    display: flex;
+    gap: 0.5rem;
+  }
+
+  .password-field :global(input) {
+    flex: 1;
+  }
+
+  .password-toggle {
+    display: inline-grid;
+    place-items: center;
+    inline-size: 2.75rem;
+    flex-shrink: 0;
+    color: var(--brand-strong);
+    background: var(--brand-soft);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+  }
+
+  .strength-meter {
+    block-size: 0.35rem;
+    margin-block-start: 0.5rem;
+    background: var(--border-subtle);
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+  }
+
+  .strength-meter__bar {
+    block-size: 100%;
+    inline-size: 0;
+    background: var(--danger);
+    transition: inline-size 0.2s, background-color 0.2s;
+  }
+
+  .strength--1 { background: var(--danger); }
+  .strength--2 { background: var(--accent-foreground); }
+  .strength--3 { background: var(--accent-legacy); }
+  .strength--4 { background: var(--success); }
+  .strength--5 { background: var(--success); }
+
+  .strength-text {
+    margin: 0.25rem 0 0;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    min-block-size: 1.2em;
+  }
+
+  textarea {
+    font: inherit;
+    font-size: max(1rem, 1em);
+    color: var(--text);
+    background: var(--bg);
+    padding: 0.7rem 0.9rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    inline-size: 100%;
+    resize: vertical;
+    field-sizing: content;
+    min-block-size: 5rem;
+  }
+
+  .error-msg {
+    display: none;
+    margin: 0;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--danger);
+  }
+
+  .auth-submit {
+    inline-size: 100%;
+  }
+
+  .back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    margin-block-end: 1rem;
+    padding: 0;
+    font: inherit;
+    font-weight: 600;
+    color: var(--brand-strong);
+    background: transparent;
+    border: 0;
+    cursor: pointer;
+  }
+
+  .auth-success {
+    text-align: center;
+    padding: 2rem 0;
+  }
+
+  .auth-success[hidden] {
+    display: none;
+  }
+
+  .success-icon {
+    color: var(--success);
+    margin-block-end: 1rem;
+  }
+
+  .auth-switch {
+    margin-block-start: 1.25rem;
+    text-align: center;
+    color: var(--text-muted);
+  }
+
+  .auth-switch a {
+    font-weight: 700;
+    color: var(--brand-strong);
+  }
+
+  .auth-status {
+    margin-block-start: 1.25rem;
+    padding: 0.75rem 1rem;
+    font-weight: 600;
+    text-align: center;
+    border-radius: var(--radius-sm);
+  }
+
+  .auth-status:empty {
+    display: none;
+  }
+
+  .auth-status--error {
+    color: var(--danger);
+    background: var(--danger-soft);
+  }
+</style>

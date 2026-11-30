@@ -1,0 +1,404 @@
+---
+import {
+  digestiveConditions,
+  commonAllergens,
+  commonIntolerances,
+  dietaryPreferences,
+} from '../data/menu';
+import { SectionHeader, Card, CardContent, Button } from './ui';
+import { Link2, ShieldAlert, Send, Trash2 } from '@lucide/astro';
+
+interface Props {
+  headless?: boolean;
+}
+
+const { headless = false } = Astro.props;
+
+const base = import.meta.env.BASE_URL;
+const nextHref = (() => {
+  const cleanBase = base.replace(/\/+$/, '') || '/';
+  return cleanBase === '/' ? '/almuerzos' : `${cleanBase}/almuerzos`;
+})();
+
+const checkboxId = (group: string, value: string) =>
+  `q-${group}-${value.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-')}`;
+---
+
+<section id="cuestionario" tabindex="-1" class="section section--alt">
+  <div class="container">
+    {!headless && (
+      <SectionHeader
+        eyebrow="Cuestionario digestivo"
+        title="Cuéntanos sobre tu digestión"
+        description="Esto nos ayuda a destacar platos compatibles y ocultar los que contienen tus alérgenos. No es un diagnóstico: si tienes una condición diagnosticada, consulta con un profesional."
+        align="center"
+        class="mx-auto text-center questionnaire-header"
+      />
+    )}
+
+    <Card class="questionnaire-card">
+      <CardContent class="questionnaire-card-content">
+      <p class="privacy-note" role="note">
+        <Link2 size={18} aria-hidden="true" />
+        Tus respuestas solo se usan en tu navegador. Si inicias sesión, se guardan en tu cuenta para
+        personalizar recomendaciones; si no, solo viven en esta pestaña.
+      </p>
+
+      <form
+        class="questionnaire-form"
+        id="digesty-questionnaire"
+        data-next={nextHref}
+        aria-labelledby="questionnaire-title"
+      >
+        <h2 id="questionnaire-title" class="visually-hidden">Cuéntanos sobre tu digestión</h2>
+        <p class="questionnaire-lead">
+          Esto nos ayuda a destacar platos compatibles y ocultar los que contienen tus alérgenos.
+          No es un diagnóstico: si tienes una condición diagnosticada, consulta con un profesional.
+        </p>
+
+        <fieldset class="field-group">
+          <legend>¿Tienes alguna de estas condiciones digestivas?</legend>
+          <div class="checkbox-grid">
+            {digestiveConditions.map((condition) => {
+              const id = checkboxId('condition', condition);
+              return (
+                <div class="checkbox-option">
+                  <input type="checkbox" id={id} name="conditions" value={condition} />
+                  <label for={id}>{condition}</label>
+                </div>
+              );
+            })}
+          </div>
+        </fieldset>
+
+        <fieldset class="field-group">
+          <legend>¿Tienes alergias alimentarias? <span class="legend-hint">Restricción de seguridad</span></legend>
+          <div class="checkbox-grid">
+            {commonAllergens.map((allergen) => {
+              const id = checkboxId('allergen', allergen);
+              return (
+                <div class="checkbox-option">
+                  <input type="checkbox" id={id} name="allergies" value={allergen} />
+                  <label for={id}>{allergen}</label>
+                </div>
+              );
+            })}
+          </div>
+        </fieldset>
+
+        <fieldset class="field-group">
+          <legend>¿Tienes intolerancias alimentarias? <span class="legend-hint">Restricción de seguridad</span></legend>
+          <div class="checkbox-grid">
+            {commonIntolerances.map((intolerance) => {
+              const id = checkboxId('intolerance', intolerance);
+              return (
+                <div class="checkbox-option">
+                  <input type="checkbox" id={id} name="intolerances" value={intolerance} />
+                  <label for={id}>{intolerance}</label>
+                </div>
+              );
+            })}
+          </div>
+        </fieldset>
+
+        <fieldset class="field-group">
+          <legend>¿Sigues alguna de estas preferencias?</legend>
+          <div class="checkbox-grid">
+            {dietaryPreferences.map((preference) => {
+              const id = checkboxId('preference', preference);
+              return (
+                <div class="checkbox-option">
+                  <input type="checkbox" id={id} name="preferences" value={preference} />
+                  <label for={id}>{preference}</label>
+                </div>
+              );
+            })}
+          </div>
+        </fieldset>
+
+        <div class="field-group field-group--text">
+          <label for="q-avoid">¿Hay alimentos que prefieras evitar?</label>
+          <span id="q-avoid-hint" class="hint">Separa cada uno con comas. Ejemplo: cebolla, ajo, picante.</span>
+          <textarea
+            id="q-avoid"
+            name="avoidFoods"
+            rows="2"
+            aria-describedby="q-avoid-hint"
+          ></textarea>
+        </div>
+
+        <div class="form-actions">
+          <Button type="submit" disabled>
+            <Send size={16} aria-hidden="true" />
+            Ver recomendaciones
+          </Button>
+          <Button variant="outline" type="button" id="q-clear" disabled>
+            <Trash2 size={16} aria-hidden="true" />
+            Borrar mis respuestas
+          </Button>
+        </div>
+      </form>
+
+      <div class="medical-disclaimer" role="note">
+        <ShieldAlert size={24} aria-hidden="true" />
+        <p>
+          <strong>Importante:</strong> este cuestionario no diagnostica enfermedades ni reemplaza
+          la opinión de un médico o nutricionista. Es solo una guía para ordenar el catálogo en tu
+          navegador.
+        </p>
+      </div>
+      </CardContent>
+    </Card>
+  </div>
+</section>
+
+<style>
+  .questionnaire-header {
+    margin-block-end: 2rem;
+  }
+
+  .questionnaire-card {
+    max-inline-size: 50rem;
+    margin-inline: auto;
+  }
+
+  .questionnaire-card-content {
+    padding: clamp(1.5rem, 5vw, 2.5rem);
+  }
+
+  .privacy-note {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    margin-block-end: 1.5rem;
+    padding: 0.85rem 1rem;
+    font-weight: 600;
+    color: var(--brand-strong);
+    background: var(--brand-soft);
+    border-radius: var(--radius-sm);
+  }
+
+  .privacy-note svg {
+    flex-shrink: 0;
+    color: var(--brand);
+  }
+
+  .questionnaire-form h2 {
+    color: var(--brand-strong);
+    margin-block-end: 0.25rem;
+  }
+
+  .questionnaire-lead {
+    color: var(--text-muted);
+    margin-block-end: 2rem;
+  }
+
+  .field-group {
+    margin: 0 0 1.75rem;
+    padding: 0;
+    border: 0;
+  }
+
+  .field-group legend {
+    display: block;
+    width: 100%;
+    margin-block-end: 0.75rem;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .legend-hint {
+    display: block;
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: var(--text-muted);
+  }
+
+  .field-group--text label {
+    display: block;
+    margin-block-end: 0.35rem;
+    font-weight: 700;
+  }
+
+  .hint {
+    display: block;
+    margin-block-end: 0.5rem;
+    font-size: 0.9rem;
+    color: var(--text-muted);
+  }
+
+  .checkbox-grid {
+    display: grid;
+    gap: 0.5rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  }
+
+  .checkbox-option {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.6rem;
+    padding: 0.65rem 0.85rem;
+    background: var(--surface-alt);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-sm);
+  }
+
+  .checkbox-option input {
+    margin-block-start: 0.25rem;
+    flex-shrink: 0;
+    inline-size: 1.15rem;
+    block-size: 1.15rem;
+  }
+
+  .checkbox-option label {
+    font-weight: 500;
+    line-height: 1.4;
+  }
+
+  textarea {
+    font: inherit;
+    font-size: max(1rem, 1em);
+    color: var(--text);
+    background: var(--bg);
+    padding: 0.7rem 0.9rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    inline-size: 100%;
+    resize: vertical;
+    field-sizing: content;
+    min-block-size: 4rem;
+  }
+
+  .form-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-block-start: 2rem;
+  }
+
+  .medical-disclaimer {
+    display: flex;
+    gap: 0.75rem;
+    align-items: flex-start;
+    margin-block-start: 2rem;
+    padding: 1rem 1.25rem;
+    font-size: 0.95rem;
+    color: var(--text);
+    background: var(--danger-soft);
+    border: 1px solid var(--danger);
+    border-radius: var(--radius-sm);
+  }
+
+  .medical-disclaimer svg {
+    flex-shrink: 0;
+    color: var(--danger);
+  }
+
+  .medical-disclaimer p {
+    margin: 0;
+  }
+
+  .visually-hidden:where(:not(:focus-within, :active)) {
+    position: absolute !important;
+    clip-path: inset(50%) !important;
+    overflow: hidden !important;
+    width: 1px !important;
+    height: 1px !important;
+    margin: -1px !important;
+    padding: 0 !important;
+    border: 0 !important;
+    white-space: nowrap !important;
+  }
+</style>
+
+<script>
+  import {
+    profileFromUrl,
+    profileToHashString,
+    emptyProfile,
+    getActiveProfile,
+    type Profile,
+  } from '../scripts/profile';
+  import { saveProfile } from '../lib/db';
+  import { getCurrentUser } from '../scripts/session';
+
+  const form = document.getElementById('digesty-questionnaire') as HTMLFormElement | null;
+  const clearButton = document.getElementById('q-clear') as HTMLButtonElement | null;
+
+  if (form && clearButton) {
+    const submitButton = form.querySelector<HTMLButtonElement>('button[type="submit"]');
+    submitButton?.removeAttribute('disabled');
+    clearButton.removeAttribute('disabled');
+
+    const getChecked = (name: string) =>
+      Array.from(form.querySelectorAll<HTMLInputElement>(`input[name="${name}"]:checked`)).map(
+        (input) => input.value,
+      );
+
+    const setChecked = (name: string, values: string[]) => {
+      form.querySelectorAll<HTMLInputElement>(`input[name="${name}"]`).forEach((input) => {
+        input.checked = values.includes(input.value);
+      });
+    };
+
+    const readAvoidFoods = (raw: string) =>
+      raw
+        .split(',')
+        .map((v) => v.trim())
+        .filter(Boolean);
+
+    const loadIntoForm = async () => {
+      const profile = await getActiveProfile();
+      if (!profile) return;
+      setChecked('conditions', profile.conditions);
+      setChecked('allergies', profile.allergies);
+      setChecked('intolerances', profile.intolerances);
+      setChecked('preferences', profile.preferences);
+      const avoid = form.querySelector<HTMLTextAreaElement>('textarea[name="avoidFoods"]');
+      if (avoid) avoid.value = profile.avoidFoods.join(', ');
+    };
+
+    loadIntoForm();
+
+    const buildProfile = (): Profile => ({
+      ...emptyProfile(),
+      conditions: getChecked('conditions'),
+      allergies: getChecked('allergies'),
+      intolerances: getChecked('intolerances'),
+      preferences: getChecked('preferences'),
+      avoidFoods: readAvoidFoods(
+        form.querySelector<HTMLTextAreaElement>('textarea[name="avoidFoods"]')?.value ?? '',
+      ),
+      updatedAt: Date.now(),
+    });
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const next = form.dataset.next || '/almuerzos';
+      const profile = buildProfile();
+      const user = await getCurrentUser();
+      if (user) {
+        await saveProfile(user.id, profile);
+        window.location.href = next;
+      } else {
+        const hash = profileToHashString(profile);
+        window.location.href = `${next}${hash}`;
+      }
+    });
+
+    clearButton.addEventListener('click', async () => {
+      const next = form.dataset.next || '/almuerzos';
+      const user = await getCurrentUser();
+      if (user) {
+        await saveProfile(user.id, {
+          conditions: [],
+          allergies: [],
+          intolerances: [],
+          preferences: [],
+          avoidFoods: [],
+        });
+      }
+      window.location.href = next;
+    });
+  }
+</script>

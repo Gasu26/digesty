@@ -1,0 +1,170 @@
+---
+import { Sun, Moon } from '@lucide/astro';
+---
+
+<button
+  type="button"
+  class="theme-toggle"
+  aria-label="Cambiar a modo oscuro"
+  aria-pressed="false"
+  data-theme-toggle
+>
+  <span class="theme-icon theme-icon--sun" aria-hidden="true">
+    <Sun size={20} />
+  </span>
+  <span class="theme-icon theme-icon--moon" aria-hidden="true">
+    <Moon size={20} />
+  </span>
+  <span class="visually-hidden">Cambiar tema</span>
+</button>
+
+<style>
+  .theme-toggle {
+    position: relative;
+    display: inline-grid;
+    place-items: center;
+    inline-size: 2.6rem;
+    block-size: 2.6rem;
+    color: var(--text);
+    background: var(--surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: 50%;
+    cursor: pointer;
+    overflow: hidden;
+    transition: background-color 0.2s, border-color 0.2s;
+  }
+
+  .theme-toggle:hover {
+    background: var(--brand-soft);
+  }
+
+  .theme-toggle:focus-visible {
+    outline: 3px solid var(--accent-legacy);
+    outline-offset: 3px;
+  }
+
+  .theme-icon {
+    position: absolute;
+    inset: 0;
+    display: inline-grid;
+    place-items: center;
+    transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.3s ease;
+  }
+
+  .theme-icon--sun {
+    transform: rotate(0deg) scale(1);
+    opacity: 1;
+  }
+
+  .theme-icon--moon {
+    transform: rotate(90deg) scale(0);
+    opacity: 0;
+  }
+
+  .theme-toggle[data-theme='dark'] .theme-icon--sun {
+    transform: rotate(-90deg) scale(0);
+    opacity: 0;
+  }
+
+  .theme-toggle[data-theme='dark'] .theme-icon--moon {
+    transform: rotate(0deg) scale(1);
+    opacity: 1;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .theme-icon {
+      transition: none;
+    }
+  }
+</style>
+
+<script>
+  (function () {
+    const key = 'digesty-theme';
+    const meta = document.querySelector<HTMLMetaElement>('meta[name="color-scheme"]');
+    const toggles = document.querySelectorAll<HTMLButtonElement>('[data-theme-toggle]');
+    if (!meta || toggles.length === 0) return;
+
+    const prefersDark = window.matchMedia('(prefers-color-scheme: dark)');
+
+    const getDeviceMode = (): 'light' | 'dark' => (prefersDark.matches ? 'dark' : 'light');
+
+    const apply = (mode: 'light' | 'dark') => {
+      meta.setAttribute('content', mode);
+      toggles.forEach((toggle) => {
+        toggle.setAttribute('data-theme', mode);
+        toggle.setAttribute('aria-pressed', mode === 'dark' ? 'true' : 'false');
+        toggle.setAttribute(
+          'aria-label',
+          mode === 'dark' ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro',
+        );
+      });
+    };
+
+    const getStored = (): 'light' | 'dark' | null => {
+      try {
+        const value = localStorage.getItem(key);
+        return value === 'light' || value === 'dark' ? value : null;
+      } catch {
+        return null;
+      }
+    };
+
+    const setStored = (mode: 'light' | 'dark' | null) => {
+      try {
+        if (mode) {
+          localStorage.setItem(key, mode);
+        } else {
+          localStorage.removeItem(key);
+        }
+      } catch {
+        // Theme still applies even if persistence fails.
+      }
+    };
+
+    let deviceMode = getDeviceMode();
+    let override = getStored();
+    let current = override || deviceMode;
+    apply(current);
+
+    if (override && override === deviceMode) {
+      override = null;
+      setStored(null);
+    }
+
+    const sync = () => {
+      deviceMode = getDeviceMode();
+      if (override && override === deviceMode) {
+        override = null;
+        setStored(null);
+      }
+      current = override || deviceMode;
+      apply(current);
+    };
+
+    const toggle = () => {
+      const next = current === 'dark' ? 'light' : 'dark';
+      if (next === deviceMode) {
+        override = null;
+        setStored(null);
+      } else {
+        override = next;
+        setStored(next);
+      }
+      current = next;
+      apply(current);
+    };
+
+    toggles.forEach((button) => {
+      button.addEventListener('click', toggle);
+    });
+
+    prefersDark.addEventListener('change', sync);
+
+    window.addEventListener('storage', (event) => {
+      if (event.key !== key) return;
+      override = event.newValue === 'light' || event.newValue === 'dark' ? event.newValue : null;
+      sync();
+    });
+  })();
+</script>

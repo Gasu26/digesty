@@ -1,0 +1,140 @@
+---
+import DashboardLayout from '../../components/demo/DashboardLayout.astro';
+import { Button } from '../../components/ui';
+---
+
+<DashboardLayout title="Mi perfil">
+  <div class="dashboard-page-header">
+    <h1>Mi perfil</h1>
+    <p>Tus datos y restricciones de seguridad alimentaria.</p>
+  </div>
+
+  <section class="dashboard-section" aria-labelledby="profile-heading">
+    <h2 id="profile-heading" class="dashboard-section-title">Datos personales</h2>
+    <div class="dashboard-card profile-card">
+      <dl class="profile-list">
+        <dt>Nombre</dt>
+        <dd data-cuenta-name>…</dd>
+        <dt>Correo</dt>
+        <dd data-cuenta-email>…</dd>
+        <dt>Celular</dt>
+        <dd data-cuenta-phone>…</dd>
+        <dt>Ciudad</dt>
+        <dd data-cuenta-city>…</dd>
+        <dt>Dirección de entrega</dt>
+        <dd data-cuenta-address>…</dd>
+      </dl>
+
+      <div class="allergy-box" role="alert">
+        <strong>Restricciones de seguridad (alergias e intolerancias)</strong>
+        <ul data-cuenta-allergies>
+          <li>Cargando…</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="dashboard-section" aria-labelledby="danger-heading">
+    <h2 id="danger-heading" class="dashboard-section-title">Zona de riesgo</h2>
+    <div class="dashboard-card danger-card">
+      <p>Reinicia todos los datos guardados en este navegador. Esto no afecta tu cuenta real: todo es local.</p>
+      <Button type="button" variant="destructive" data-reset-db>
+        Reiniciar datos
+      </Button>
+      <p class="reset-feedback" role="status" aria-live="polite" data-reset-feedback></p>
+    </div>
+  </section>
+</DashboardLayout>
+
+<script>
+  import { requireAuth } from '../../scripts/session';
+  import { getProfile, resetDatabase } from '../../lib/db';
+
+  async function init() {
+    const user = await requireAuth('/login', '/cuenta/perfil');
+    document.querySelectorAll('[data-cuenta-name]').forEach((el) => {
+      el.textContent = user.name;
+    });
+    document.querySelectorAll('[data-cuenta-email]').forEach((el) => {
+      el.textContent = user.email;
+    });
+    document.querySelectorAll('[data-cuenta-phone]').forEach((el) => {
+      el.textContent = user.phone;
+    });
+    document.querySelectorAll('[data-cuenta-city]').forEach((el) => {
+      el.textContent = user.city;
+    });
+    document.querySelectorAll('[data-cuenta-address]').forEach((el) => {
+      el.textContent = user.address;
+    });
+
+    const profile = await getProfile(user.id);
+    const list = document.querySelector<HTMLElement>('[data-cuenta-allergies]');
+    if (list) {
+      const allergies = profile?.allergies ?? [];
+      const intolerances = profile?.intolerances ?? [];
+      const all = [...allergies, ...intolerances];
+      list.innerHTML = all.length
+        ? all.map((a) => `<li>${a}</li>`).join('')
+        : '<li>Ninguna registrada</li>';
+    }
+  }
+
+  document.querySelector('[data-reset-db]')?.addEventListener('click', async () => {
+    await resetDatabase();
+    const feedback = document.querySelector<HTMLElement>('[data-reset-feedback]');
+    if (feedback) feedback.textContent = 'Datos reiniciados.';
+  });
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+</script>
+
+<style>
+  .profile-list {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0.5rem 1.5rem;
+    margin: 0 0 1.25rem;
+  }
+
+  .profile-list dt {
+    font-weight: 600;
+    color: var(--text-muted);
+  }
+
+  .profile-list dd {
+    margin: 0;
+    color: var(--text);
+  }
+
+  .allergy-box {
+    padding: 0.75rem 1rem;
+    border-radius: var(--radius-sm);
+    background: var(--danger-soft);
+    color: var(--danger);
+    margin-block-end: 1rem;
+  }
+
+  .allergy-box ul {
+    margin: 0.5rem 0 0;
+    padding-inline-start: 1.25rem;
+  }
+
+  .danger-card {
+    max-inline-size: 32rem;
+  }
+
+  .danger-card p {
+    margin-block-end: 1rem;
+  }
+
+  .reset-feedback {
+    margin-block-start: 0.75rem;
+    font-weight: 600;
+    color: var(--success);
+  }
+</style>

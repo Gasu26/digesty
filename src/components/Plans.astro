@@ -1,0 +1,286 @@
+---
+import { site, formatSoles } from '../config/site';
+import { plans } from '../data/plans';
+import { SectionHeader, Card, CardContent, Badge, Button } from './ui';
+import { Sparkles, Plus, Check, Info } from '@lucide/astro';
+
+interface Props {
+  headless?: boolean;
+}
+
+const { headless = false } = Astro.props;
+
+const base = import.meta.env.BASE_URL;
+const contactHref = (() => {
+  const cleanBase = base.replace(/\/+$/, '') || '/';
+  return cleanBase === '/' ? '/contacto' : `${cleanBase}/contacto`;
+})();
+
+const pricePerLunch = (plan: (typeof plans)[number]) =>
+  plan.perLunch ?? plan.price / plan.lunches;
+---
+
+<section id="planes" tabindex="-1" class="section">
+  <div class="container">
+    {!headless && (
+      <SectionHeader
+        eyebrow="Planes"
+        title="Elige el plan que se ajuste a ti"
+        description="Todos los planes incluyen almuerzos preparados pensando en tu digestión."
+        align="center"
+        class="mx-auto text-center"
+      />
+    )}
+
+    <ul class="plan-grid" role="list">
+      {plans.map((plan) => {
+        const perLunch = pricePerLunch(plan);
+        const savingsText = plan.savings
+          ? `Ahorro de ${formatSoles(plan.savings)} ${plan.id === 'weekly' ? 'por semana' : 'al mes'}`
+          : plan.incentive;
+
+        return (
+          <li class={`plan-card ${plan.recommended ? 'plan-card--recommended' : ''}`} data-plan-id={plan.id}>
+            <Card class="plan-inner h-full">
+              <CardContent class="plan-content">
+                {plan.recommended && (
+                  <Badge variant="default" class="plan-badge">Recomendado</Badge>
+                )}
+
+                <div class="plan-header">
+                  <h3>{plan.name}</h3>
+                  <p class="plan-quantity">{plan.quantity}</p>
+                </div>
+
+                <p class="plan-price">
+                  <span class="visually-hidden">Precio: </span>
+                  {formatSoles(plan.price)}
+                </p>
+                <p class="plan-per-lunch">
+                  <span class="visually-hidden">Precio referencial por almuerzo: </span>
+                  ~{formatSoles(perLunch)} por almuerzo
+                </p>
+
+                <p class="plan-incentive">
+                  <Sparkles size={16} aria-hidden="true" />
+                  {savingsText}
+                </p>
+
+                <ul class="plan-features" aria-label={`Incluido en ${plan.name}`}>
+                  <li><Check size={16} aria-hidden="true" /> {plan.lunches} almuerzo{plan.lunches > 1 ? 's' : ''}</li>
+                  <li><Check size={16} aria-hidden="true" /> Menú pensado para tu digestión</li>
+                  <li><Check size={16} aria-hidden="true" /> Entrega en punto de encuentro</li>
+                </ul>
+
+                <div class="plan-actions">
+                  <Button as="a" href={contactHref} variant="outline" size="sm">
+                    Elegir plan
+                  </Button>
+                  <Button
+                    variant="default"
+                    size="sm"
+                    data-add-to-cart
+                    data-item-id={plan.id}
+                    data-item-name={plan.name}
+                    data-item-price={plan.price}
+                    data-item-type="plan"
+                    data-available="true"
+                    disabled
+                  >
+                    <Plus size={16} aria-hidden="true" />
+                    Agregar al pedido
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
+          </li>
+        );
+      })}
+    </ul>
+
+    <p class="plan-note">
+      <Info size={16} aria-hidden="true" />
+      Las reglas exactas de distribución de almuerzos, vigencia, programación de entregas y otros
+      detalles comerciales serán confirmadas por el equipo de {site.name}.
+    </p>
+  </div>
+</section>
+
+<style>
+  .plan-grid {
+    display: grid;
+    gap: 1.5rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+    align-items: start;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .plan-inner {
+    display: flex;
+    flex-direction: column;
+    block-size: 100%;
+    position: relative;
+    border: 1px solid var(--border-subtle);
+  }
+
+  .plan-card--recommended .plan-inner {
+    border-color: var(--primary);
+    background: linear-gradient(180deg, var(--brand-soft) 0%, var(--surface) 100%);
+  }
+
+  .plan-content {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding: 1.75rem;
+  }
+
+  .plan-badge {
+    position: absolute;
+    inset-block-start: -0.75rem;
+    inset-inline-start: 50%;
+    transform: translateX(-50%);
+  }
+
+  .plan-header {
+    text-align: center;
+    margin-block-end: 0.5rem;
+  }
+
+  .plan-header h3 {
+    margin: 0;
+    font-size: 1.4rem;
+  }
+
+  .plan-quantity {
+    margin: 0.25rem 0 0;
+    color: var(--text-muted);
+    font-size: 0.95rem;
+  }
+
+  .plan-price {
+    margin: 0;
+    font-size: 2.5rem;
+    font-weight: 700;
+    text-align: center;
+    color: var(--brand-strong);
+    font-family: var(--font-display);
+  }
+
+  .plan-per-lunch {
+    margin: 0;
+    font-size: 0.95rem;
+    text-align: center;
+    color: var(--text-muted);
+  }
+
+  .plan-incentive {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+    margin: 0.5rem 0 1rem;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--brand-strong);
+  }
+
+  .plan-features {
+    margin: 0 0 1.5rem;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: 0.4rem;
+    font-size: 0.95rem;
+    color: var(--text);
+  }
+
+  .plan-features li {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  .plan-features svg {
+    color: var(--success);
+    flex-shrink: 0;
+  }
+
+  .plan-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-block-start: auto;
+  }
+
+  .plan-actions :global(a),
+  .plan-actions :global(button) {
+    flex: 1 1 auto;
+  }
+
+  .plan-actions :global(button:disabled) {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+
+  .plan-note {
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 0.5rem;
+    max-inline-size: 55rem;
+    margin-block-start: 2.5rem;
+    margin-inline: auto;
+    font-size: 0.95rem;
+    text-align: center;
+    color: var(--text-muted);
+  }
+
+  .plan-note p {
+    margin: 0;
+  }
+
+  .plan-note svg {
+    flex-shrink: 0;
+    margin-block-start: 0.15rem;
+  }
+
+  .visually-hidden:where(:not(:focus-within, :active)) {
+    position: absolute !important;
+    clip-path: inset(50%) !important;
+    overflow: hidden !important;
+    width: 1px !important;
+    height: 1px !important;
+    margin: -1px !important;
+    padding: 0 !important;
+    border: 0 !important;
+    white-space: nowrap !important;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .plan-inner {
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .plan-card:hover .plan-inner {
+      transform: translateY(-0.25rem);
+      box-shadow: var(--shadow-lg);
+    }
+  }
+</style>
+
+<script>
+  import { initAddToCartButtons, updateCartBadge } from '../scripts/cart';
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', () => {
+      initAddToCartButtons();
+      updateCartBadge();
+    });
+  } else {
+    initAddToCartButtons();
+    updateCartBadge();
+  }
+</script>

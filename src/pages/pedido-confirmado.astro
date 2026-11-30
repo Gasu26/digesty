@@ -1,0 +1,426 @@
+---
+import Page from '../layouts/Page.astro';
+import {
+  Button,
+  Card,
+  CardContent,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+  Icon,
+} from '../components/ui';
+import { CheckCircle2, Home, Package, Truck, UserCheck, Wallet } from '@lucide/astro';
+
+const base = import.meta.env.BASE_URL;
+const cleanBase = base.replace(/\/+$/, '') || '/';
+const hrefFor = (path: string) => (cleanBase === '/' ? path : `${cleanBase}${path}`);
+const homeHref = hrefFor('/');
+const almuerzosHref = hrefFor('/almuerzos');
+
+const trackerSteps = [
+  { key: 'cart', label: 'Carrito', icon: 'ShoppingCart' },
+  { key: 'data', label: 'Datos', icon: 'UserCheck' },
+  { key: 'payment', label: 'Pago', icon: 'Wallet' },
+  { key: 'confirmed', label: 'Pago confirmado', icon: 'CheckCircle2' },
+  { key: 'preparing', label: 'Preparando', icon: 'Package' },
+  { key: 'delivered', label: 'Entregado', icon: 'Truck' },
+] as const;
+---
+
+<Page title="Pedido confirmado" intro="">
+  <section class="section section--alt">
+    <div class="container">
+      <div class="confirmation" data-confirmation hidden>
+        <Card class="confirmation-card">
+          <CardHeader class="confirmation-header">
+            <div class="confirmation-icon" aria-hidden="true">
+              <Icon name="CheckCircle2" size={56} />
+            </div>
+            <CardTitle class="confirmation-title" data-confirmation-title>
+              ¡Pago realizado!
+            </CardTitle>
+            <p class="confirmation-subtitle" data-confirmation-subtitle>
+              Tu pedido está confirmado.
+            </p>
+          </CardHeader>
+          <CardContent>
+            <p class="order-number" data-order-number />
+
+            <div class="order-summary" data-order-summary>
+              <h2 class="summary-title">Resumen del pedido</h2>
+              <ul class="summary-items" data-summary-items role="list" />
+              <div class="summary-line summary-line--total">
+                <span>Total</span>
+                <strong data-order-total>S/ 0.00</strong>
+              </div>
+              <div class="summary-line">
+                <span>Punto de entrega</span>
+                <strong data-order-delivery />
+              </div>
+              <div class="summary-line">
+                <span>Método de pago</span>
+                <strong data-order-payment />
+              </div>
+            </div>
+
+            <div class="tracker" data-order-tracker aria-label="Estado del pedido">
+              <ol class="tracker__list" role="list">
+                {trackerSteps.map((step) => (
+                  <li class="tracker__step" data-step={step.key}>
+                    <span class="tracker__icon" aria-hidden="true">
+                      <Icon name={step.icon} size={18} />
+                    </span>
+                    <span class="tracker__label">{step.label}</span>
+                  </li>
+                ))}
+              </ol>
+            </div>
+          </CardContent>
+          <CardFooter class="confirmation-footer">
+            <Button as="a" href={homeHref}>
+              <Home size={18} />
+              Volver al inicio
+            </Button>
+          </CardFooter>
+        </Card>
+      </div>
+
+      <div class="confirmation-empty" data-confirmation-empty>
+        <Card>
+          <CardContent>
+            <p>No encontramos información de tu pedido.</p>
+            <Button as="a" href={almuerzosHref} class="empty-link">
+              Ver almuerzos
+            </Button>
+          </CardContent>
+        </Card>
+      </div>
+    </div>
+  </section>
+</Page>
+
+<script>
+  import { formatPrice } from '../scripts/cart';
+  import { getOrderByNumber, refreshOrderStatus, orderSteps } from '../lib/db';
+
+  type OrderItem = {
+    name: string;
+    quantity: number;
+    lineTotal: number;
+  };
+
+  type OrderView = {
+    orderNumber: string;
+    items: OrderItem[];
+    total: number;
+    deliveryPoint: string;
+    paymentLabel: string;
+    messageKey: 'paid' | 'confirmed';
+    status: string;
+  };
+
+  const confirmation = document.querySelector<HTMLElement>('[data-confirmation]');
+  const empty = document.querySelector<HTMLElement>('[data-confirmation-empty]');
+
+  function escapeHtml(text: string): string {
+    return text
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#039;');
+  }
+
+  function parseFragment(): { orderNumber: string; messageKey: 'paid' | 'confirmed' } | null {
+    const params = new URLSearchParams(window.location.hash.slice(1));
+    const orderNumber = params.get('orden');
+    const status = params.get('estado');
+    if (!orderNumber) return null;
+    return { orderNumber, messageKey: status === 'confirmed' ? 'confirmed' : 'paid' };
+  }
+
+  function parseFallbackOrder(): OrderView | null {
+    const params = new URLSearchParams(window.location.hash.slice(1));
+    const orderNumber = params.get('orden');
+    const totalRaw = params.get('total');
+    const deliveryPoint = params.get('entrega');
+    const paymentLabel = params.get('pago');
+    const status = params.get('estado');
+    const itemsRaw = params.get('items');
+
+    if (!orderNumber || !totalRaw || !deliveryPoint || !paymentLabel || !itemsRaw) {
+      return null;
+    }
+
+    const total = parseInt(totalRaw, 10);
+    if (!Number.isFinite(total) || total < 0) return null;
+
+    const items: OrderItem[] = [];
+    for (const part of itemsRaw.split(';')) {
+      const [encodedName, qtyRaw, centsRaw] = part.split(':');
+      if (!encodedName || !qtyRaw || !centsRaw) return null;
+      const name = decodeURIComponent(encodedName);
+      const quantity = parseInt(qtyRaw, 10);
+      const lineTotal = parseInt(centsRaw, 10);
+      if (!Number.isFinite(quantity) || quantity < 1) return null;
+      if (!Number.isFinite(lineTotal) || lineTotal < 0) return null;
+      items.push({ name, quantity, lineTotal });
+    }
+
+    return {
+      orderNumber,
+      items,
+      total,
+      deliveryPoint,
+      paymentLabel,
+      messageKey: status === 'confirmed' ? 'confirmed' : 'paid',
+      status: status === 'confirmed' ? orderSteps[0] : orderSteps[1],
+    };
+  }
+
+  async function loadOrder(): Promise<OrderView | null> {
+    const fragment = parseFragment();
+    if (!fragment) return null;
+
+    const dbOrder = await getOrderByNumber(fragment.orderNumber);
+    if (dbOrder) {
+      const refreshed = await refreshOrderStatus(dbOrder);
+      return {
+        orderNumber: refreshed.orderNumber,
+        items: refreshed.items.map((item) => ({
+          name: item.name,
+          quantity: item.quantity,
+          lineTotal: item.price * item.quantity,
+        })),
+        total: refreshed.totalCents,
+        deliveryPoint: refreshed.deliveryPoint,
+        paymentLabel: refreshed.paymentMethod,
+        messageKey: refreshed.paidAt ? 'paid' : 'confirmed',
+        status: refreshed.status,
+      };
+    }
+
+    return parseFallbackOrder();
+  }
+
+  function trackerKeyForStatus(status: string): string {
+    const idx = orderSteps.indexOf(status);
+    if (idx <= 1) return 'confirmed';
+    if (idx <= 3) return 'preparing';
+    return 'delivered';
+  }
+
+  async function render() {
+    const order = await loadOrder();
+
+    if (!order) {
+      if (confirmation) confirmation.hidden = true;
+      if (empty) empty.hidden = false;
+      return;
+    }
+
+    if (confirmation) confirmation.hidden = false;
+    if (empty) empty.hidden = true;
+
+    const titleEl = document.querySelector<HTMLElement>('[data-confirmation-title]');
+    const subtitleEl = document.querySelector<HTMLElement>('[data-confirmation-subtitle]');
+    const numberEl = document.querySelector<HTMLElement>('[data-order-number]');
+    const itemsEl = document.querySelector<HTMLElement>('[data-summary-items]');
+    const totalEl = document.querySelector<HTMLElement>('[data-order-total]');
+    const deliveryEl = document.querySelector<HTMLElement>('[data-order-delivery]');
+    const paymentEl = document.querySelector<HTMLElement>('[data-order-payment]');
+
+    if (order.messageKey === 'confirmed') {
+      if (titleEl) titleEl.textContent = '¡Pedido confirmado!';
+      if (subtitleEl) subtitleEl.textContent = 'Pagarás al recibir tu pedido.';
+    } else {
+      if (titleEl) titleEl.textContent = '¡Pago realizado!';
+      if (subtitleEl) subtitleEl.textContent = 'Tu pedido está confirmado.';
+    }
+
+    if (numberEl) numberEl.textContent = `Pedido ${order.orderNumber}`;
+    if (deliveryEl) deliveryEl.textContent = order.deliveryPoint;
+    if (paymentEl) paymentEl.textContent = order.paymentLabel;
+    if (totalEl) totalEl.textContent = formatPrice(order.total);
+
+    if (itemsEl) {
+      itemsEl.innerHTML = order.items
+        .map(
+          (item) => `
+            <li class="summary-item">
+              <span>${escapeHtml(item.name)} × ${item.quantity}</span>
+              <span>${formatPrice(item.lineTotal)}</span>
+            </li>
+          `,
+        )
+        .join('');
+    }
+
+    document.querySelectorAll<HTMLElement>('[data-step]').forEach((step) => {
+      step.classList.remove('is-active');
+      step.removeAttribute('aria-current');
+    });
+
+    const activeKey = trackerKeyForStatus(order.status);
+    const activeStep = document.querySelector<HTMLElement>(`[data-step="${activeKey}"]`);
+    if (activeStep) {
+      activeStep.classList.add('is-active');
+      activeStep.setAttribute('aria-current', 'step');
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', render);
+  } else {
+    render();
+  }
+</script>
+
+<style>
+  .confirmation {
+    max-inline-size: 46rem;
+    margin-inline: auto;
+  }
+
+  .confirmation-card {
+    text-align: center;
+  }
+
+  .confirmation-header {
+    align-items: center;
+  }
+
+  .confirmation-icon {
+    color: var(--success);
+    margin-block-end: 0.75rem;
+  }
+
+  .confirmation-title {
+    font-size: 2rem;
+  }
+
+  .confirmation-subtitle {
+    margin: 0;
+    color: var(--muted-foreground);
+  }
+
+  .order-number {
+    display: inline-block;
+    margin: 0 0 1.5rem;
+    padding: 0.5rem 1rem;
+    font-family: var(--font-display);
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: var(--primary);
+    background: var(--secondary);
+    border-radius: var(--radius-pill);
+  }
+
+  .order-summary {
+    text-align: start;
+    margin-block-end: 2rem;
+    padding: 1.25rem;
+    background: var(--muted);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+  }
+
+  .summary-title {
+    margin: 0 0 1rem;
+    font-size: 1.1rem;
+  }
+
+  .summary-items {
+    margin: 0 0 1rem;
+    padding: 0;
+    list-style: none;
+  }
+
+  .summary-item {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.35rem 0;
+  }
+
+  .summary-line {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    margin: 0 0 0.5rem;
+  }
+
+  .summary-line--total {
+    padding-block-start: 0.75rem;
+    margin-block-start: 0.75rem;
+    border-block-start: 1px solid var(--border);
+    font-size: 1.1rem;
+    font-weight: 700;
+  }
+
+  .tracker {
+    text-align: start;
+    overflow-x: auto;
+  }
+
+  .tracker__list {
+    display: flex;
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    min-inline-size: max-content;
+  }
+
+  .tracker__step {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.4rem;
+    flex: 1;
+    padding: 0.75rem 0.25rem;
+    text-align: center;
+    color: var(--muted-foreground);
+    border-block-end: 3px solid var(--border);
+  }
+
+  .tracker__step.is-active {
+    color: var(--primary);
+    border-block-end-color: var(--primary);
+    font-weight: 700;
+  }
+
+  .tracker__icon {
+    display: inline-grid;
+    place-items: center;
+    inline-size: 2rem;
+    block-size: 2rem;
+    border-radius: 50%;
+    background: var(--background);
+    border: 1px solid var(--border);
+  }
+
+  .tracker__step.is-active .tracker__icon {
+    background: var(--primary);
+    color: var(--primary-foreground);
+    border-color: var(--primary);
+  }
+
+  .tracker__label {
+    font-size: 0.8rem;
+  }
+
+  .confirmation-footer {
+    justify-content: center;
+  }
+
+  .confirmation-empty {
+    max-inline-size: 28rem;
+    margin-inline: auto;
+    text-align: center;
+  }
+
+  .empty-link {
+    margin-block-start: 1rem;
+  }
+</style>

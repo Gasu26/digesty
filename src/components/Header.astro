@@ -1,0 +1,413 @@
+---
+import { Image } from 'astro:assets';
+import { site } from '../config/site';
+import ThemeToggle from './ThemeToggle.astro';
+import Drawer from './ui/Drawer.astro';
+import {
+  House,
+  Utensils,
+  ClipboardList,
+  Info,
+  Sparkles,
+  Users,
+  MessageSquare,
+  Briefcase,
+  ShoppingCart,
+  MessageCircle,
+  User,
+} from '@lucide/astro';
+import logoImage from '../assets/images/logo-digesty.jpg';
+
+const base = import.meta.env.BASE_URL;
+const hrefFor = (itemHref: string) => {
+  const cleanBase = base.replace(/\/+$/, '') || '/';
+  const cleanHref = itemHref.replace(/^\/+/, '');
+  return cleanBase === '/' ? `/${cleanHref}` : `${cleanBase}/${cleanHref}`;
+};
+
+const trimSlash = (path: string) => path.replace(/\/+$/, '') || '/';
+const currentPath = trimSlash(Astro.url.pathname);
+const isCurrent = (itemHref: string) => trimSlash(hrefFor(itemHref)) === currentPath;
+
+const groups = [
+  {
+    title: 'Explora',
+    items: [
+      { href: '/', label: 'Inicio', icon: House },
+      { href: '/almuerzos', label: 'Almuerzos', icon: Utensils },
+      { href: '/planes', label: 'Planes', icon: ClipboardList },
+      { href: '/como-funciona', label: 'Cómo funciona', icon: Info },
+    ],
+  },
+  {
+    title: 'Digesty',
+    items: [
+      { href: '/personalizacion', label: 'Personalización', icon: Sparkles },
+      { href: '/nosotros', label: 'Nosotros', icon: Users },
+      { href: '/testimonios', label: 'Testimonios', icon: MessageSquare },
+      { href: '/inversores', label: 'Inversores', icon: Briefcase },
+    ],
+  },
+  {
+    title: 'Ayuda',
+    items: [
+      { href: '/preguntas', label: 'Preguntas', icon: Info },
+      { href: '/contacto', label: 'Contacto', icon: MessageCircle },
+      { href: '/cuestionario', label: 'Cuestionario', icon: ClipboardList },
+    ],
+  },
+];
+
+---
+
+<header class="site-header">
+  <div class="site-container header-inner">
+    <a class="site-logo" href={hrefFor('/')} aria-label={`${site.name} — Inicio`}>
+      <Image
+        src={logoImage}
+        alt=""
+        width={40}
+        height={40}
+        loading="eager"
+        decoding="async"
+        class="logo-image"
+      />
+      <span class="logo-text">{site.name}</span>
+    </a>
+
+    <nav class="site-nav" aria-label="Principal">
+      <ul class="site-menu">
+        {site.nav.map((item) => (
+          <li>
+            <a
+              href={hrefFor(item.href)}
+              aria-current={isCurrent(item.href) ? 'page' : undefined}
+            >
+              {item.label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+
+    <div class="header-actions">
+      <ThemeToggle />
+
+      <a
+        class="cart-link"
+        href={hrefFor('/carrito')}
+        aria-label="Carrito"
+        data-cart-link
+      >
+        <ShoppingCart size={20} />
+        <span class="cart-count" data-cart-count hidden></span>
+      </a>
+
+      <a
+        class="chat-link"
+        href={hrefFor('/contacto')}
+        aria-label="Abrir asistente Digesty"
+        data-chat-open
+      >
+        <MessageCircle size={20} />
+      </a>
+
+      <a
+        class="account-link"
+        href={hrefFor('/login')}
+        aria-label="Iniciar sesión"
+        data-account-link
+      >
+        <User size={20} />
+      </a>
+
+      <div class="drawer-toggle">
+        <Drawer id="site-drawer" triggerLabel="Menú" side="right">
+          <div class="drawer-nav">
+            {groups.map((group) => (
+              <div class="drawer-group">
+                <h2 class="drawer-group-title">{group.title}</h2>
+                <ul>
+                  {group.items.map((item) => {
+                    const Icon = item.icon;
+                    return (
+                      <li>
+                        <a
+                          href={hrefFor(item.href)}
+                          aria-current={isCurrent(item.href) ? 'page' : undefined}
+                        >
+                          <Icon size={18} />
+                          <span>{item.label}</span>
+                        </a>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            ))}
+
+            <div class="drawer-group">
+              <h2 class="drawer-group-title">Acciones</h2>
+              <ul>
+                <li>
+                  <a href={hrefFor('/carrito')} data-cart-link>
+                    <ShoppingCart size={18} />
+                    <span>Carrito</span>
+                    <span class="drawer-count" data-cart-count hidden></span>
+                  </a>
+                </li>
+                <li>
+                  <a href={hrefFor('/contacto')} data-chat-open>
+                    <MessageCircle size={18} />
+                    <span>Asistente</span>
+                  </a>
+                </li>
+                <li>
+                  <a href={hrefFor('/login')} data-account-link>
+                    <User size={18} />
+                    <span>Mi cuenta</span>
+                  </a>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </Drawer>
+      </div>
+    </div>
+  </div>
+</header>
+
+<style>
+  .site-header {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 50;
+    background: color-mix(in oklab, var(--bg) 92%, transparent);
+    backdrop-filter: blur(10px);
+    border-block-end: 1px solid var(--border-subtle);
+  }
+
+  .header-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    min-block-size: 4.25rem;
+  }
+
+  .site-logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--brand-strong);
+    text-decoration: none;
+    flex-shrink: 0;
+  }
+
+  .logo-image {
+    inline-size: 2.5rem;
+    block-size: 2.5rem;
+    border-radius: var(--radius-sm);
+  }
+
+  .site-nav {
+    display: none;
+    align-items: center;
+  }
+
+  .site-menu {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .site-menu a {
+    display: block;
+    padding: 0.45rem 0.55rem;
+    border-radius: var(--radius-pill);
+    color: var(--text);
+    text-decoration: none;
+    font-weight: 500;
+    font-size: 0.95rem;
+    white-space: nowrap;
+  }
+
+  .site-menu a:hover {
+    background: var(--brand-soft);
+  }
+
+  .site-menu a[aria-current='page'] {
+    background: var(--brand-soft);
+    color: var(--brand-strong);
+    font-weight: 600;
+  }
+
+  .header-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-shrink: 0;
+  }
+
+  .header-actions .theme-toggle,
+  .cart-link,
+  .chat-link,
+  .account-link {
+    display: inline-grid;
+    place-items: center;
+    inline-size: 2.4rem;
+    block-size: 2.4rem;
+    color: var(--text);
+    background: var(--surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: 50%;
+    text-decoration: none;
+    position: relative;
+  }
+
+  .header-actions .theme-toggle {
+    padding: 0;
+  }
+
+  .cart-link:hover,
+  .chat-link:hover,
+  .account-link:hover {
+    background: var(--brand-soft);
+  }
+
+  @media (max-width: 1359px) {
+    .header-actions {
+      gap: 0.35rem;
+    }
+
+    .header-actions .theme-toggle,
+    .cart-link,
+    .chat-link,
+    .account-link {
+      inline-size: 2rem;
+      block-size: 2rem;
+    }
+  }
+
+  .cart-count {
+    position: absolute;
+    top: -0.35rem;
+    right: -0.35rem;
+    min-inline-size: 1.25rem;
+    block-size: 1.25rem;
+    padding-inline: 0.25rem;
+    font-size: 0.7rem;
+    font-weight: 700;
+    line-height: 1.25rem;
+    text-align: center;
+    color: var(--badge-text);
+    background: var(--badge-bg);
+    border-radius: var(--radius-pill);
+  }
+
+  .drawer-toggle {
+    display: block;
+  }
+
+  .drawer-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+
+  .drawer-group-title {
+    margin: 0 0 0.5rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+
+  .drawer-group ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+
+  .drawer-group a {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.75rem 0.75rem;
+    border-radius: var(--radius-sm);
+    color: var(--text);
+    text-decoration: none;
+    font-weight: 500;
+    position: relative;
+  }
+
+  .drawer-group a:hover {
+    background: var(--brand-soft);
+  }
+
+  .drawer-group a[aria-current='page'] {
+    background: var(--brand-soft);
+    color: var(--brand-strong);
+    font-weight: 600;
+  }
+
+  .drawer-count {
+    margin-inline-start: auto;
+    min-inline-size: 1.25rem;
+    block-size: 1.25rem;
+    padding-inline: 0.25rem;
+    font-size: 0.7rem;
+    font-weight: 700;
+    line-height: 1.25rem;
+    text-align: center;
+    color: var(--badge-text);
+    background: var(--badge-bg);
+    border-radius: var(--radius-pill);
+  }
+
+  @media (min-width: 1360px) {
+    .site-nav {
+      display: inline-flex;
+    }
+
+    .drawer-toggle {
+      display: none;
+    }
+  }
+</style>
+
+<script>
+  import '../scripts/cart-badge';
+  import { getCurrentUser } from '../scripts/session';
+
+  const base = (import.meta.env.BASE_URL as string | undefined) ?? '/';
+  const cleanBase = base.replace(/\/+$/, '') || '/';
+  const pageHref = (href: string) => {
+    const cleanHref = href.replace(/^\/+/, '');
+    return cleanBase === '/' ? `/${cleanHref}` : `${cleanBase}/${cleanHref}`;
+  };
+
+  const accountLinks = document.querySelectorAll<HTMLAnchorElement>('[data-account-link]');
+  if (accountLinks.length) {
+    getCurrentUser().then((user) => {
+      const target = pageHref(user ? '/cuenta' : '/login');
+      const label = user ? 'Mi cuenta' : 'Iniciar sesión';
+      accountLinks.forEach((link) => {
+        link.href = target;
+        link.setAttribute('aria-label', label);
+      });
+    }).catch(() => {
+      // Leave the default /login link if session lookup fails.
+    });
+  }
+</script>

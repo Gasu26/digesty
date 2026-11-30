@@ -1,0 +1,148 @@
+---
+import DashboardLayout from '../../components/demo/DashboardLayout.astro';
+import { Button, Input, Label } from '../../components/ui';
+---
+
+<DashboardLayout title="Mis reseñas">
+  <div class="dashboard-page-header">
+    <h1>Mis reseñas</h1>
+    <p>Califica los platos que has probado.</p>
+  </div>
+
+  <section class="dashboard-section" aria-labelledby="reviews-heading">
+    <h2 id="reviews-heading" class="dashboard-section-title">Tus reseñas</h2>
+    <ul class="review-list" data-cuenta-reviews>
+      <li>Cargando…</li>
+    </ul>
+  </section>
+
+  <section class="dashboard-section" aria-labelledby="new-heading">
+    <h2 id="new-heading" class="dashboard-section-title">Escribir una reseña</h2>
+    <div class="dashboard-card">
+      <form class="review-form" id="review-form" novalidate>
+        <div class="field">
+          <Label for="review-dish">Plato</Label>
+          <Input id="review-dish" name="dish" type="text" required placeholder="Ej. Pollo al vapor con arroz" />
+        </div>
+        <div class="field">
+          <Label for="review-rating">Calificación (1–5)</Label>
+          <Input id="review-rating" name="rating" type="number" min="1" max="5" required value="5" />
+        </div>
+        <div class="field">
+          <Label for="review-comment">Comentario</Label>
+          <textarea id="review-comment" name="comment" rows="3" required placeholder="¿Qué te pareció?"></textarea>
+        </div>
+        <Button type="submit" disabled>Guardar reseña</Button>
+      </form>
+      <p class="form-feedback" role="status" aria-live="polite" data-review-feedback></p>
+    </div>
+  </section>
+</DashboardLayout>
+
+<script>
+  import { requireAuth } from '../../scripts/session';
+  import { getReviewsByUser, createReview } from '../../lib/db';
+
+  async function renderReviews() {
+    const user = await requireAuth('/login', '/cuenta/resenas');
+    const reviews = await getReviewsByUser(user.id);
+    const list = document.querySelector<HTMLElement>('[data-cuenta-reviews]');
+    if (!list) return;
+
+    if (reviews.length === 0) {
+      list.innerHTML = '<li>Aún no has escrito reseñas.</li>';
+      return;
+    }
+
+    list.innerHTML = reviews
+      .map(
+        (review) => `
+          <li class="dashboard-card">
+            <p class="review-dish">${review.dish}</p>
+            <p class="review-rating">${'★'.repeat(review.rating)}${'☆'.repeat(5 - review.rating)}</p>
+            <p>${review.comment}</p>
+          </li>
+        `,
+      )
+      .join('');
+  }
+
+  async function init() {
+    await renderReviews();
+
+    const form = document.getElementById('review-form') as HTMLFormElement | null;
+    form?.querySelector<HTMLButtonElement>('button[type="submit"]')?.removeAttribute('disabled');
+    const feedback = document.querySelector<HTMLElement>('[data-review-feedback]');
+    if (!form) return;
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const user = await requireAuth('/login', '/cuenta/resenas');
+      const dish = form.querySelector<HTMLInputElement>('input[name="dish"]')?.value.trim() ?? '';
+      const rating = parseInt(form.querySelector<HTMLInputElement>('input[name="rating"]')?.value ?? '5', 10);
+      const comment = form.querySelector<HTMLTextAreaElement>('textarea[name="comment"]')?.value.trim() ?? '';
+      await createReview({ userId: user.id, dish, rating, comment });
+      form.reset();
+      if (feedback) feedback.textContent = 'Reseña guardada.';
+      await renderReviews();
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+</script>
+
+<style>
+  .review-list {
+    display: grid;
+    gap: 1rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+    list-style: none;
+    margin: 0 0 1.5rem;
+    padding: 0;
+  }
+
+  .review-dish {
+    font-weight: 700;
+    margin-block-end: 0.25rem;
+  }
+
+  .review-rating {
+    color: var(--accent-foreground);
+    margin-block-end: 0.5rem;
+  }
+
+  .review-form {
+    display: grid;
+    gap: 1rem;
+    max-inline-size: 32rem;
+  }
+
+  .field {
+    display: grid;
+    gap: 0.35rem;
+  }
+
+  textarea {
+    font: inherit;
+    font-size: max(1rem, 1em);
+    color: var(--text);
+    background: var(--bg);
+    padding: 0.7rem 0.9rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    inline-size: 100%;
+    resize: vertical;
+    field-sizing: content;
+    min-block-size: 4rem;
+  }
+
+  .form-feedback {
+    margin-block-start: 0.75rem;
+    font-weight: 600;
+    color: var(--success);
+  }
+</style>

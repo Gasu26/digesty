@@ -1,0 +1,822 @@
+---
+import { site } from '../config/site';
+import Page from '../layouts/Page.astro';
+import {
+  Button,
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+  Icon,
+  Input,
+  Label,
+} from '../components/ui';
+import {
+  ArrowLeft,
+  Banknote,
+  CreditCard,
+  Landmark,
+  Smartphone,
+} from '@lucide/astro';
+
+const base = import.meta.env.BASE_URL;
+const cleanBase = base.replace(/\/+$/, '') || '/';
+const hrefFor = (path: string) => (cleanBase === '/' ? path : `${cleanBase}${path}`);
+const carritoHref = hrefFor('/carrito');
+const confirmHref = hrefFor('/pedido-confirmado');
+
+const meetingPoints = [
+  'Biblioteca central',
+  'Puerta principal de la facultad de ingeniería',
+  'Parque de la universidad',
+  'Comedor universitario',
+];
+
+const paymentMethods = [
+  { id: 'yape', label: 'Yape', icon: 'Smartphone' },
+  { id: 'plin', label: 'Plin', icon: 'Smartphone' },
+  { id: 'card', label: 'Tarjeta de débito o crédito', icon: 'CreditCard' },
+  { id: 'transfer', label: 'Transferencia bancaria', icon: 'Landmark' },
+  { id: 'cash', label: 'Efectivo contra entrega', icon: 'Banknote' },
+] as const;
+---
+
+<Page title="Pago" intro="Completa tus datos de entrega y elige cómo pagar.">
+  <section class="section section--alt">
+    <div class="container">
+      <div class="checkout-layout" data-checkout-page>
+        <form
+          id="checkout-form"
+          class="checkout-form"
+          data-base={cleanBase}
+          data-carrito={carritoHref}
+          data-redirect={confirmHref}
+          novalidate
+        >
+          <fieldset class="checkout-step" data-step="contact">
+            <legend class="step-legend">1. Contacto y entrega</legend>
+
+            <div class="field">
+              <Label for="checkout-name">Nombre y apellido</Label>
+              <Input
+                id="checkout-name"
+                name="name"
+                type="text"
+                autocomplete="name"
+                enterkeyhint="next"
+                required
+                placeholder="Ej. Ana Pérez"
+                data-error="error-name"
+              />
+              <p id="error-name" class="error-msg">Ingresa tu nombre y apellido.</p>
+            </div>
+
+            <div class="field">
+              <Label for="checkout-phone">Teléfono</Label>
+              <Input
+                id="checkout-phone"
+                name="phone"
+                type="tel"
+                autocomplete="tel"
+                enterkeyhint="next"
+                required
+                pattern=".{8,}"
+                placeholder="+51 900 000 000"
+                data-error="error-phone"
+              />
+              <p id="error-phone" class="error-msg">Ingresa un teléfono válido.</p>
+            </div>
+
+            <div class="field">
+              <Label for="checkout-delivery">Punto de encuentro en la universidad</Label>
+              <select
+                id="checkout-delivery"
+                name="deliveryPoint"
+                class="checkout-select"
+                required
+                data-error="error-delivery"
+              >
+                <option value="" disabled selected>Selecciona un punto</option>
+                {meetingPoints.map((point) => <option value={point}>{point}</option>)}
+                <option value="other">Otro (especificar)</option>
+              </select>
+              <p id="error-delivery" class="error-msg">Selecciona un punto de encuentro.</p>
+            </div>
+
+            <div class="field" id="delivery-other-field" hidden>
+              <Label for="checkout-delivery-other">Especifica el punto de encuentro</Label>
+              <Input
+                id="checkout-delivery-other"
+                name="deliveryPointOther"
+                type="text"
+                autocomplete="off"
+                placeholder="Ej. Entrada de la facultad de medicina"
+                data-error="error-delivery-other"
+              />
+              <p id="error-delivery-other" class="error-msg">Especifica el punto de encuentro.</p>
+            </div>
+
+            <div class="form-actions">
+              <Button type="button" data-go-payment>
+                Continuar al pago
+              </Button>
+            </div>
+          </fieldset>
+
+          <fieldset class="checkout-step" data-step="payment" hidden>
+            <legend class="step-legend">2. Método de pago</legend>
+
+            <div class="payment-methods" role="radiogroup" aria-label="Método de pago">
+              {paymentMethods.map((method) => (
+                <label class="payment-method" data-method={method.id}>
+                  <input
+                    type="radio"
+                    name="paymentMethod"
+                    value={method.id}
+                    checked={method.id === 'yape'}
+                    required
+                  />
+                  <span class="payment-method__check" aria-hidden="true" />
+                  <span class="payment-method__icon">
+                    <Icon name={method.icon} size={20} />
+                  </span>
+                  <span class="payment-method__label">{method.label}</span>
+                </label>
+              ))}
+            </div>
+
+            <div class="payment-panels">
+              <div class="payment-panel" data-panel="yape">
+                <Card>
+                  <CardContent>
+                    <div class="qr-card">
+                      <svg
+                        class="qr-placeholder"
+                        viewBox="0 0 100 100"
+                        aria-hidden="true"
+                      >
+                        <defs>
+                          <pattern id="qr-pattern" x="0" y="0" width="10" height="10" patternUnits="userSpaceOnUse">
+                            <rect x="0" y="0" width="5" height="5" fill="currentColor" />
+                            <rect x="5" y="5" width="5" height="5" fill="currentColor" />
+                          </pattern>
+                        </defs>
+                        <rect width="100" height="100" fill="url(#qr-pattern)" />
+                        <rect x="25" y="25" width="50" height="50" fill="var(--card)" />
+                        <rect x="35" y="35" width="30" height="30" fill="currentColor" />
+                      </svg>
+                      <div class="qr-card__info">
+                        <p class="qr-card__title">Escanea el QR</p>
+                        <p class="qr-card__phone">{site.contact.whatsappLabel}</p>
+                        <p class="qr-card__hint">A nombre de Digesty</p>
+                      </div>
+                    </div>
+                    <div class="field field--operation">
+                      <Label for="yape-operation">Número de operación de Yape</Label>
+                      <Input
+                        id="yape-operation"
+                        name="operationCode"
+                        type="text"
+                        autocomplete="off"
+                        inputmode="numeric"
+                        enterkeyhint="done"
+                        required
+                        placeholder="Ej. 12345678"
+                        data-error="error-yape"
+                      />
+                      <p id="error-yape" class="error-msg">Ingresa el número de operación.</p>
+                    </div>
+                  </CardContent>
+                </Card>
+              </div>
+
+              <div class="payment-panel" data-panel="plin">
+                <Card>
+                  <CardContent>
+                    <div class="qr-card">
+                      <svg
+                        class="qr-placeholder"
+                        viewBox="0 0 100 100"
+                        aria-hidden="true"
+                      >
+                        <defs>
+                          <pattern id="qr-pattern-plin" x="0" y="0" width="10" height="10" patternUnits="userSpaceOnUse">
+                            <rect x="0" y="0" width="5" height="5" fill="currentColor" />
+                            <rect x="5" y="5" width="5" height="5" fill="currentColor" />
+                          </pattern>
+                        </defs>
+                        <rect width="100" height="100" fill="url(#qr-pattern-plin)" />
+                        <rect x="25" y="25" width="50" height="50" fill="var(--card)" />
+                        <rect x="35" y="35" width="30" height="30" fill="currentColor" />
+                      </svg>
+                      <div class="qr-card__info">
+                        <p class="qr-card__title">Escanea el QR</p>
+                        <p class="qr-card__phone">{site.contact.whatsappLabel}</p>
+                        <p class="qr-card__hint">A nombre de Digesty</p>
+                      </div>
+                    </div>
+                    <div class="field field--operation">
+                      <Label for="plin-operation">Número de operación de Plin</Label>
+                      <Input
+                        id="plin-operation"
+                        name="operationCode"
+                        type="text"
+                        autocomplete="off"
+                        inputmode="numeric"
+                        enterkeyhint="done"
+                        required
+                        placeholder="Ej. 12345678"
+                        data-error="error-plin"
+                      />
+                      <p id="error-plin" class="error-msg">Ingresa el número de operación.</p>
+                    </div>
+                  </CardContent>
+                </Card>
+              </div>
+
+              <div class="payment-panel" data-panel="card">
+                <Card>
+                  <CardContent>
+                    <div class="card-brand" aria-live="polite" aria-atomic="true">
+                      <span class="card-brand__icon" data-card-brand hidden>
+                        <Icon name="CreditCard" size={24} />
+                      </span>
+                      <span class="card-brand__text" data-card-brand-text />
+                    </div>
+                    <div class="field">
+                      <Label for="card-number">Número de tarjeta</Label>
+                      <Input
+                        id="card-number"
+                        name="cardNumber"
+                        type="text"
+                        autocomplete="cc-number"
+                        inputmode="numeric"
+                        enterkeyhint="next"
+                        required
+                        maxlength="23"
+                        placeholder="0000 0000 0000 0000"
+                        data-error="error-card-number"
+                      />
+                      <p id="error-card-number" class="error-msg">Ingresa un número de tarjeta válido.</p>
+                    </div>
+                    <div class="form-row">
+                      <div class="field">
+                        <Label for="card-expiry">Vencimiento (MM/AA)</Label>
+                        <span id="expiry-hint" class="field-hint">Formato: MM/AA</span>
+                        <Input
+                          id="card-expiry"
+                          name="cardExpiry"
+                          type="text"
+                          autocomplete="cc-exp"
+                          inputmode="numeric"
+                          required
+                          maxlength="5"
+                          placeholder="MM/AA"
+                          aria-describedby="expiry-hint"
+                          enterkeyhint="next"
+                          data-error="error-card-expiry"
+                        />
+                        <p id="error-card-expiry" class="error-msg">Ingresa una fecha válida.</p>
+                      </div>
+                      <div class="field">
+                        <Label for="card-cvv">CVV</Label>
+                        <Input
+                          id="card-cvv"
+                          name="cardCvv"
+                          type="text"
+                          autocomplete="cc-csc"
+                          inputmode="numeric"
+                          pattern="\d{3,4}"
+                          enterkeyhint="next"
+                          required
+                          maxlength="4"
+                          placeholder="123"
+                          data-error="error-card-cvv"
+                        />
+                        <p id="error-card-cvv" class="error-msg">Ingresa el código de seguridad.</p>
+                      </div>
+                    </div>
+                    <div class="field">
+                      <Label for="card-name">Nombre en la tarjeta</Label>
+                      <Input
+                        id="card-name"
+                        name="cardName"
+                        type="text"
+                        autocomplete="cc-name"
+                        enterkeyhint="done"
+                        required
+                        placeholder="Ej. Ana Pérez"
+                        data-error="error-card-name"
+                      />
+                      <p id="error-card-name" class="error-msg">Ingresa el nombre del titular.</p>
+                    </div>
+                  </CardContent>
+                </Card>
+              </div>
+
+              <div class="payment-panel" data-panel="transfer">
+                <Card>
+                  <CardContent>
+                    <div class="bank-card">
+                      <p class="bank-card__title">Datos para la transferencia</p>
+                      <dl class="bank-card__details">
+                        <div>
+                          <dt>Banco</dt>
+                          <dd>Banco de Crédito del Perú</dd>
+                        </div>
+                        <div>
+                          <dt>Cuenta soles</dt>
+                          <dd>1234-5678-9012-3456</dd>
+                        </div>
+                        <div>
+                          <dt>CCI</dt>
+                          <dd>002-123456789012345678-34</dd>
+                        </div>
+                        <div>
+                          <dt>Titular</dt>
+                          <dd>Digesty S.A.C.</dd>
+                        </div>
+                      </dl>
+                    </div>
+                    <div class="field field--operation">
+                      <Label for="transfer-operation">Número de operación de la transferencia</Label>
+                      <Input
+                        id="transfer-operation"
+                        name="transferNumber"
+                        type="text"
+                        autocomplete="off"
+                        inputmode="numeric"
+                        enterkeyhint="done"
+                        required
+                        placeholder="Ej. 987654321"
+                        data-error="error-transfer"
+                      />
+                      <p id="error-transfer" class="error-msg">Ingresa el número de operación.</p>
+                    </div>
+                  </CardContent>
+                </Card>
+              </div>
+
+              <div class="payment-panel" data-panel="cash">
+                <Card>
+                  <CardContent>
+                    <p class="cash-hint">
+                      Pagarás en efectivo al recibir tu pedido en el punto de encuentro.
+                    </p>
+                    <div class="field">
+                      <Label for="cash-amount">Monto con el que pagarás (S/)</Label>
+                      <Input
+                        id="cash-amount"
+                        name="cashAmount"
+                        type="text"
+                        autocomplete="off"
+                        inputmode="decimal"
+                        enterkeyhint="done"
+                        required
+                        placeholder="Ej. 50.00"
+                        data-error="error-cash"
+                      />
+                      <p id="error-cash" class="error-msg">Ingresa un monto que cubra el total.</p>
+                    </div>
+                    <p class="cash-change" data-cash-change aria-live="polite" aria-atomic="true" />
+                  </CardContent>
+                </Card>
+              </div>
+            </div>
+
+            <p class="payment-error" data-payment-error role="alert" hidden />
+
+            <div class="form-actions form-actions--payment">
+              <Button type="button" variant="outline" data-back-contact>
+                <ArrowLeft size={18} />
+                Volver
+              </Button>
+              <Button type="submit" disabled data-submit-payment>
+                Confirmar pago
+              </Button>
+            </div>
+          </fieldset>
+        </form>
+
+        <aside class="checkout-summary">
+          <Card>
+            <CardHeader>
+              <CardTitle>Tu pedido</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <ul class="summary-items" data-checkout-items role="list" />
+              <div class="summary-line">
+                <span>Subtotal</span>
+                <strong data-checkout-subtotal>S/ 0.00</strong>
+              </div>
+              <div class="summary-line summary-line--muted">
+                <span>Envío</span>
+                <span>Por confirmar</span>
+              </div>
+              <div class="summary-line summary-line--total">
+                <span>Total</span>
+                <strong data-checkout-total>S/ 0.00</strong>
+              </div>
+            </CardContent>
+          </Card>
+        </aside>
+      </div>
+
+      <div class="processing" data-processing role="status" aria-live="polite" aria-atomic="true" hidden>
+        <div class="processing__spinner" aria-hidden="true" />
+        <p class="processing__text">Procesando tu pago...</p>
+      </div>
+    </div>
+  </section>
+</Page>
+
+<script>
+  import '../scripts/checkout';
+</script>
+
+<style>
+  .checkout-layout {
+    display: grid;
+    gap: 1.5rem;
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .checkout-form {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+
+  .checkout-step {
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .step-legend {
+    font-family: var(--font-display);
+    font-size: 1.4rem;
+    font-weight: 700;
+    margin-block-end: 1rem;
+    color: var(--foreground);
+  }
+
+  .field {
+    margin-block-end: 1rem;
+  }
+
+  .field:last-child {
+    margin-block-end: 0;
+  }
+
+  .checkout-select {
+    display: flex;
+    inline-size: 100%;
+    min-block-size: 2.5rem;
+    padding: 0.5rem 0.75rem;
+    font: inherit;
+    font-size: 0.95rem;
+    color: var(--foreground);
+    background: var(--background);
+    border: 1px solid var(--input);
+    border-radius: var(--radius-md);
+  }
+
+  :is(input, select):user-invalid {
+    border: 2px solid var(--destructive);
+    background: var(--danger-soft);
+  }
+
+  :is(input, select):user-invalid + .error-msg {
+    display: block;
+  }
+
+  :is(input, select):user-valid {
+    border-color: var(--success);
+  }
+
+  .field-hint {
+    display: block;
+    margin-block-end: 0.35rem;
+    font-size: 0.85rem;
+    color: var(--muted-foreground);
+  }
+
+  .error-msg {
+    display: none;
+    margin: 0.35rem 0 0;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--destructive);
+  }
+
+  .form-actions {
+    display: flex;
+    gap: 0.75rem;
+    margin-block-start: 0.5rem;
+  }
+
+  .form-actions--payment {
+    justify-content: space-between;
+  }
+
+  .payment-methods {
+    display: grid;
+    gap: 0.5rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 10.5rem), 1fr));
+    margin-block-end: 1rem;
+  }
+
+  .payment-method {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    min-block-size: 3.5rem;
+    padding: 0.75rem;
+    background: var(--card);
+    border: 2px solid var(--border);
+    border-radius: var(--radius-md);
+    cursor: pointer;
+    transition: border-color 0.2s, background-color 0.2s;
+    overflow-wrap: anywhere;
+  }
+
+  .payment-method:hover {
+    background: var(--accent);
+  }
+
+  .payment-method input {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    opacity: 0;
+    cursor: pointer;
+    margin: 0;
+    z-index: 1;
+  }
+
+  .payment-method__check {
+    inline-size: 1.15rem;
+    block-size: 1.15rem;
+    border: 2px solid var(--border-strong);
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .payment-method:has(input:checked) {
+    border-color: var(--primary);
+    background: var(--secondary);
+  }
+
+  .payment-method:has(input:checked) .payment-method__check {
+    border-color: var(--primary);
+    background: var(--primary);
+    box-shadow: inset 0 0 0 3px var(--background);
+  }
+
+  .payment-method__icon {
+    color: var(--muted-foreground);
+    flex-shrink: 0;
+  }
+
+  .payment-method__label {
+    font-size: 0.95rem;
+    font-weight: 600;
+    line-height: 1.25;
+    overflow-wrap: break-word;
+  }
+
+  .payment-panel {
+    margin-block-end: 1rem;
+  }
+
+  .payment-panel[hidden] {
+    display: none;
+  }
+
+  .qr-card {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1rem;
+    margin-block-end: 1rem;
+    background: var(--muted);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+  }
+
+  .qr-placeholder {
+    inline-size: 5rem;
+    block-size: 5rem;
+    flex-shrink: 0;
+    color: var(--foreground);
+    background: var(--background);
+    border-radius: var(--radius-sm);
+  }
+
+  .qr-card__info p {
+    margin: 0;
+  }
+
+  .qr-card__title {
+    font-weight: 700;
+  }
+
+  .qr-card__phone {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--primary);
+  }
+
+  .qr-card__hint {
+    font-size: 0.85rem;
+    color: var(--muted-foreground);
+  }
+
+  .card-brand {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-block-end: 1rem;
+    min-block-size: 2rem;
+    font-weight: 700;
+    color: var(--muted-foreground);
+  }
+
+  .card-brand__icon {
+    color: var(--primary);
+  }
+
+  .form-row {
+    display: grid;
+    gap: 1rem;
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .bank-card {
+    padding: 1rem;
+    margin-block-end: 1rem;
+    background: var(--muted);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+  }
+
+  .bank-card__title {
+    margin: 0 0 0.75rem;
+    font-weight: 700;
+  }
+
+  .bank-card__details {
+    margin: 0;
+    display: grid;
+    gap: 0.5rem;
+  }
+
+  .bank-card__details div {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.25rem 1rem;
+  }
+
+  .bank-card__details dt {
+    font-weight: 600;
+    color: var(--muted-foreground);
+  }
+
+  .bank-card__details dd {
+    margin: 0;
+    font-weight: 700;
+    font-family: monospace;
+    word-break: break-word;
+    overflow-wrap: anywhere;
+  }
+
+  .cash-hint {
+    margin: 0 0 1rem;
+    color: var(--muted-foreground);
+  }
+
+  .cash-change {
+    margin: 0.5rem 0 0;
+    font-weight: 700;
+    color: var(--accent-foreground);
+  }
+
+  .payment-error {
+    margin: 0 0 1rem;
+    padding: 0.85rem 1rem;
+    font-weight: 600;
+    color: var(--destructive-foreground);
+    background: var(--destructive);
+    border-radius: var(--radius-md);
+  }
+
+  .payment-error[hidden] {
+    display: none;
+  }
+
+  .checkout-summary {
+    position: sticky;
+    inset-block-start: 5rem;
+  }
+
+  .summary-items {
+    margin: 0 0 1rem;
+    padding: 0;
+    list-style: none;
+  }
+
+  .summary-item {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.5rem 0;
+    border-block-end: 1px solid var(--border);
+  }
+
+  .summary-item:last-child {
+    border-block-end: 0;
+  }
+
+  .summary-item__name {
+    font-size: 0.95rem;
+  }
+
+  .summary-item__price {
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  .summary-line {
+    display: flex;
+    justify-content: space-between;
+    margin: 0 0 0.5rem;
+  }
+
+  .summary-line--muted {
+    color: var(--muted-foreground);
+  }
+
+  .summary-line--total {
+    margin-block-start: 0.75rem;
+    padding-block-start: 0.75rem;
+    border-block-start: 1px solid var(--border);
+    font-size: 1.1rem;
+    font-weight: 700;
+  }
+
+  .processing {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+    min-block-size: 16rem;
+    text-align: center;
+  }
+
+  .processing__spinner {
+    inline-size: 3rem;
+    block-size: 3rem;
+    border: 4px solid var(--border);
+    border-block-start-color: var(--primary);
+    border-radius: 50%;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .processing__spinner {
+      animation: spin 1s linear infinite;
+    }
+  }
+
+  @keyframes spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  .processing__text {
+    margin: 0;
+    font-size: 1.1rem;
+    font-weight: 600;
+  }
+
+  @media (max-width: 768px) {
+    .checkout-layout {
+      grid-template-columns: 1fr;
+    }
+
+    .checkout-summary {
+      position: static;
+      order: -1;
+    }
+
+    .form-row {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

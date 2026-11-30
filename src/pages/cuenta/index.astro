@@ -1,0 +1,216 @@
+---
+const baseRoot = import.meta.env.BASE_URL.replace(/\/+$/, '');
+import DashboardLayout from '../../components/demo/DashboardLayout.astro';
+import { formatSoles } from '../../config/site';
+
+const formatMoney = (cents: number) => `S/ ${(cents / 100).toFixed(2)}`;
+---
+
+<DashboardLayout title="Mi cuenta">
+  <div class="dashboard-page-header">
+    <h1>Hola, <span data-cuenta-name>…</span></h1>
+    <p>Este es tu panel de cuenta.</p>
+  </div>
+
+  <section class="dashboard-section" aria-labelledby="subscription-heading">
+    <h2 id="subscription-heading" class="dashboard-section-title">Suscripción activa</h2>
+    <div class="dashboard-card subscription-card">
+      <p class="plan-name">Plan Mensual</p>
+      <p class="plan-price">
+        {formatMoney(6531)}
+        <span>/ 16 almuerzos</span>
+      </p>
+      <label for="plan-progress" class="plan-progress-label">
+        Almuerzos usados: <span data-plan-used>9</span> de 16
+      </label>
+      <progress id="plan-progress" value={9} max={16}>
+        9 de 16
+      </progress>
+      <p class="renewal">Renovación: por confirmar</p>
+    </div>
+  </section>
+
+  <section class="dashboard-section" aria-labelledby="orders-heading">
+    <h2 id="orders-heading" class="dashboard-section-title">Tus pedidos recientes</h2>
+    <div class="dashboard-table-wrapper" role="region" aria-labelledby="orders-heading" tabindex="0">
+      <table class="dashboard-table">
+        <thead>
+          <tr>
+            <th scope="col">Número</th>
+            <th scope="col">Fecha</th>
+            <th scope="col">Estado</th>
+            <th scope="col" class="numeric">Total</th>
+          </tr>
+        </thead>
+        <tbody data-cuenta-orders>
+          <tr>
+            <td colspan="4">Cargando…</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="dashboard-more">
+      <a href={`${baseRoot}/cuenta/pedidos`}>Ver todos tus pedidos</a>
+    </p>
+  </section>
+
+  <section class="dashboard-section" aria-labelledby="tickets-heading">
+    <h2 id="tickets-heading" class="dashboard-section-title">Soporte</h2>
+    <div class="dashboard-card">
+      <p>¿Necesitas ayuda? Abre un ticket desde <a href={`${baseRoot}/cuenta/soporte`}>tu centro de soporte</a>.</p>
+    </div>
+  </section>
+
+  <section class="dashboard-section" aria-labelledby="profile-heading">
+    <h2 id="profile-heading" class="dashboard-section-title">Perfil</h2>
+    <div class="dashboard-card">
+      <dl class="profile-list">
+        <dt>Correo</dt>
+        <dd data-cuenta-email>…</dd>
+        <dt>Celular</dt>
+        <dd data-cuenta-phone>…</dd>
+        <dt>Ciudad</dt>
+        <dd data-cuenta-city>…</dd>
+        <dt>Dirección</dt>
+        <dd data-cuenta-address>…</dd>
+      </dl>
+      <p><a href={`${baseRoot}/cuenta/perfil`}>Ver perfil completo</a></p>
+    </div>
+  </section>
+</DashboardLayout>
+
+<script>
+  import { requireAuth } from '../../scripts/session';
+  import { getOrdersByUser, refreshOrderStatus, getProfile } from '../../lib/db';
+
+  async function init() {
+    const user = await requireAuth('/login', '/cuenta');
+    document.querySelectorAll('[data-cuenta-name]').forEach((el) => {
+      el.textContent = user.name;
+    });
+    document.querySelectorAll('[data-cuenta-email]').forEach((el) => {
+      el.textContent = user.email;
+    });
+    document.querySelectorAll('[data-cuenta-phone]').forEach((el) => {
+      el.textContent = user.phone;
+    });
+    document.querySelectorAll('[data-cuenta-city]').forEach((el) => {
+      el.textContent = user.city;
+    });
+    document.querySelectorAll('[data-cuenta-address]').forEach((el) => {
+      el.textContent = user.address;
+    });
+
+    const profile = await getProfile(user.id);
+    if (profile) {
+      document.querySelectorAll('[data-cuenta-allergies]').forEach((el) => {
+        el.textContent = profile.allergies.join(', ') || 'Ninguna';
+      });
+    }
+
+    const orders = await getOrdersByUser(user.id);
+    const refreshed = await Promise.all(orders.map(refreshOrderStatus));
+    refreshed.sort((a, b) => b.createdAt - a.createdAt);
+
+    const tbody = document.querySelector<HTMLElement>('[data-cuenta-orders]');
+    if (tbody) {
+      if (refreshed.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="4">Aún no tienes pedidos.</td></tr>';
+      } else {
+        tbody.innerHTML = refreshed
+          .slice(0, 5)
+          .map(
+            (order) => `
+              <tr>
+                <td>${order.orderNumber}</td>
+                <td>${new Date(order.createdAt).toLocaleDateString('es-PE')}</td>
+                <td><span class="status-pill status-pill--confirmed">${order.status}</span></td>
+                <td class="numeric">S/ ${(order.totalCents / 100).toFixed(2)}</td>
+              </tr>
+            `,
+          )
+          .join('');
+      }
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+</script>
+
+<style>
+  .subscription-card {
+    max-inline-size: 32rem;
+  }
+
+  .plan-name {
+    font-size: 1.15rem;
+    font-weight: 700;
+    margin: 0;
+  }
+
+  .plan-price {
+    font-family: var(--font-display);
+    font-size: 1.75rem;
+    font-weight: 800;
+    color: var(--brand-strong);
+    margin-block: 0.25rem 1rem;
+  }
+
+  .plan-price span {
+    font-size: 1rem;
+    font-weight: 500;
+    color: var(--text-muted);
+  }
+
+  .plan-progress-label {
+    display: block;
+    margin-block-end: 0.35rem;
+    font-weight: 600;
+  }
+
+  .subscription-card progress {
+    inline-size: 100%;
+    block-size: 1rem;
+    accent-color: var(--brand);
+  }
+
+  .renewal {
+    margin-block-start: 0.75rem;
+    color: var(--text-muted);
+  }
+
+  .numeric {
+    text-align: right;
+  }
+
+  .profile-list {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0.5rem 1.5rem;
+    margin: 0 0 1.25rem;
+  }
+
+  .profile-list dt {
+    font-weight: 600;
+    color: var(--text-muted);
+  }
+
+  .profile-list dd {
+    margin: 0;
+    color: var(--text);
+  }
+
+  .dashboard-more {
+    margin-block-start: 0.75rem;
+  }
+
+  .dashboard-more a,
+  .dashboard-card a {
+    font-weight: 700;
+    color: var(--brand-strong);
+  }
+</style>

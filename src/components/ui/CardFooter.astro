@@ -1,0 +1,12 @@
+---
+import { cn } from './_utils';
+
+export interface Props extends astroHTML.JSX.HTMLAttributes {}
+
+const { class: className, ...rest } = Astro.props;
+const classes = cn('flex items-center p-6 pt-0', className);
+---
+
+<div class={classes} {...rest}>
+  <slot />
+</div>

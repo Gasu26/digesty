@@ -1,0 +1,170 @@
+---
+import DashboardLayout from '../../components/demo/DashboardLayout.astro';
+import Icon from '../../components/ui/Icon.astro';
+import { nutritionProfiles } from '../../data/demo';
+
+const stageIcon: Record<string, string> = {
+  preliminar: 'Sparkles',
+  'en revisión': 'LoaderCircle',
+  validado: 'CircleCheck',
+};
+---
+
+<DashboardLayout title="Nutrición — Admin">
+  <div class="dashboard-page-header">
+    <h1>Perfiles digestivos y validación</h1>
+    <p>Flujo de análisis preliminar y validación por nutricionista clínica.</p>
+  </div>
+
+  <section class="dashboard-section" aria-labelledby="stages-heading">
+    <h2 id="stages-heading" class="dashboard-section-title">Etapas del flujo</h2>
+    <ol class="stage-list">
+      <li class="dashboard-card stage-card">
+        <span class="stage-marker">1</span>
+        <div>
+          <h3>Análisis preliminar</h3>
+          <p>El sistema organiza la información del cliente; no emite diagnósticos médicos.</p>
+        </div>
+      </li>
+      <li class="dashboard-card stage-card">
+        <span class="stage-marker">2</span>
+        <div>
+          <h3>Revisión nutricional</h3>
+          <p>La nutricionista clínica evalúa alérgenos, intolerancias y compatibilidad con el menú.</p>
+        </div>
+      </li>
+      <li class="dashboard-card stage-card">
+        <span class="stage-marker">3</span>
+        <div>
+          <h3>Validación y activación</h3>
+          <p>Una vez validado, el plan queda activo y se aplican las restricciones de seguridad.</p>
+        </div>
+      </li>
+    </ol>
+  </section>
+
+  <section class="dashboard-section" aria-labelledby="profiles-heading">
+    <h2 id="profiles-heading" class="dashboard-section-title">Perfiles en revisión</h2>
+    <div
+      class="dashboard-table-wrapper"
+      tabindex="0"
+      role="region"
+      aria-labelledby="profiles-caption"
+    >
+      <table class="dashboard-table">
+        <caption id="profiles-caption">Perfiles digestivoss</caption>
+        <thead>
+          <tr>
+            <th scope="col">Cliente</th>
+            <th scope="col">Condición referencial</th>
+            <th scope="col">Etapa</th>
+            <th scope="col">Notas preliminares</th>
+            <th scope="col">Revisión nutricionista</th>
+          </tr>
+        </thead>
+        <tbody>
+          {
+            nutritionProfiles.map((profile) => (
+              <tr>
+                <td data-label="Cliente">{profile.client}</td>
+                <td data-label="Condición referencial">{profile.condition}</td>
+                <td data-label="Etapa">
+                  <span
+                    class:list={[
+                      'status-pill',
+                      profile.aiStage === 'validado'
+                        ? 'status-pill--confirmed'
+                        : profile.aiStage === 'en revisión'
+                          ? 'status-pill--pending'
+                          : 'status-pill--failed',
+                    ]}
+                  >
+                    <Icon name={stageIcon[profile.aiStage]} size={14} />
+                    {profile.aiStage}
+                  </span>
+                </td>
+                <td data-label="Notas preliminares">{profile.aiNotes}</td>
+                <td data-label="Revisión nutricionista">{profile.nutritionistReview}</td>
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="dashboard-section" aria-labelledby="disclaimer-heading">
+    <div class="dashboard-card disclaimer">
+      <p>
+        <Icon name="CircleExclamationPoint" size={18} />
+        Los datos sons. Digesty no diagnostica condiciones médicas: la nutricionista clínica
+        valida cada perfil antes de activar un plan.
+      </p>
+    </div>
+  </section>
+<script>
+  import { requireAdmin } from '../../scripts/session';
+  requireAdmin('/login', '/admin/nutricion');
+</script>
+</DashboardLayout>
+
+<style>
+  .dashboard-page-header {
+    margin-block-end: 1.5rem;
+  }
+
+  .dashboard-page-header h1 {
+    margin-block-end: 0.25rem;
+  }
+
+  .dashboard-page-header p {
+    color: var(--text-muted);
+    margin: 0;
+  }
+
+  .stage-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 1rem;
+  }
+
+  .stage-card {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+  }
+
+  .stage-card h3 {
+    margin: 0 0 0.25rem;
+    font-size: 1rem;
+    color: var(--brand-strong);
+  }
+
+  .stage-card p {
+    margin: 0;
+    color: var(--text-muted);
+    font-size: 0.95rem;
+  }
+
+  .stage-marker {
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    inline-size: 1.75rem;
+    block-size: 1.75rem;
+    border-radius: 999px;
+    background: var(--brand);
+    color: var(--on-brand);
+    font-weight: 700;
+  }
+
+  .disclaimer p {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.5rem;
+    margin: 0;
+    color: var(--text-muted);
+  }
+</style>

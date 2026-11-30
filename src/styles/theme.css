@@ -1,0 +1,130 @@
+/*
+ * THEME TOKENS — change the site's colors here.
+ *
+ * Colors are written as light-dark(<light mode>, <dark mode>) so the same
+ * variable works in both themes. To rebrand, edit the values below.
+ *
+ * Tokens follow the shadcn/ui naming convention (background, foreground,
+ * primary, secondary, muted, accent, destructive, border, ring, radius...)
+ * and are mapped to Tailwind utilities in src/styles/global.css via @theme.
+ *
+ * Legacy aliases (--brand, --bg, --surface, --text, etc.) are kept so
+ * existing components continue to work unchanged.
+ *
+ * Two places cannot read these variables and must be updated by hand:
+ *   - src/config/site.ts → themeColor (browser toolbar color)
+ *   - public/favicon.svg  → icon colors
+ */
+:root {
+  color-scheme: light dark;
+
+  /* ── shadcn/ui-style primitive tokens ── */
+  --background: light-dark(#ffffff, #12121a);
+  --foreground: light-dark(#1d1d2b, #f0f0f7);
+
+  --card: light-dark(#f7f7fb, #1c1c2a);
+  --card-foreground: light-dark(#1d1d2b, #f0f0f7);
+
+  --popover: light-dark(#f7f7fb, #1c1c2a);
+  --popover-foreground: light-dark(#1d1d2b, #f0f0f7);
+
+  --primary: light-dark(#4443bb, #7b7af0);
+  --primary-foreground: light-dark(#ffffff, #0b0b1a);
+
+  --secondary: light-dark(#e8e8f7, #24234d);
+  --secondary-foreground: light-dark(#3b3aa0, #9a99ff);
+
+  --muted: light-dark(#f0f0f7, #181825);
+  --muted-foreground: light-dark(#52526a, #9c9cb3);
+
+  --accent: light-dark(#e6f3ec, #162b22);
+  --accent-foreground: light-dark(#317a50, #7fd9a0);
+
+  --destructive: light-dark(#b3261e, #ffb4ab);
+  --destructive-foreground: light-dark(#ffffff, #0b0b1a);
+
+  --border: light-dark(#e0e0eb, #2b2b3d);
+  --input: light-dark(#e0e0eb, #2b2b3d);
+  --ring: light-dark(#317a50, #7fd9a0);
+
+  /* ── Digesty legacy aliases ── */
+  --brand: var(--primary);
+  --brand-strong: var(--secondary-foreground);
+  --brand-soft: var(--secondary);
+  --on-brand: var(--primary-foreground);
+  --on-brand-strong: var(--primary-foreground);
+
+  --accent-legacy: light-dark(#317a50, #7fd9a0);
+  --accent-soft: var(--accent);
+
+  --badge-bg: light-dark(#317a50, #2e754f);
+  --badge-text: #ffffff;
+  /* Text on the white hero CTA: stays dark in both themes. */
+  --hero-cta-text: #1d1d2b;
+
+  --bg: var(--background);
+  --surface: var(--card);
+  --surface-alt: var(--muted);
+  --text: var(--foreground);
+  --text-muted: var(--muted-foreground);
+  --border-subtle: var(--border);
+  --border-strong: light-dark(#7d7d9a, #565673);
+  --danger: var(--destructive);
+  --danger-soft: light-dark(#fce8e6, #3b1714);
+  --success: light-dark(#1e6b3a, #8fd6a4);
+
+  /* ── Typography ── */
+  --font-body: 'Geist Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-display: 'Geist Pixel', 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif;
+
+  /* ── Shape and rhythm ── */
+  --radius: 1rem;
+  --radius-sm: 0.5rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 1rem;
+  --radius-xl: 1.5rem;
+  --radius-pill: 999px;
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.06), 0 8px 24px rgb(0 0 0 / 0.08);
+  --shadow-lg: 0 12px 40px rgb(0 0 0 / 0.15);
+  --shadow-float: 0 12px 40px rgb(0 0 0 / 0.15);
+  --space-section: clamp(4rem, 8vw, 7rem);
+  --content-width: 72rem;
+
+  /* ── Hero constants ── */
+  --gradient-hero: light-dark(
+    radial-gradient(120% 100% at 85% 0%, #3b3aa0 0%, #4443bb 45%, #4f4ec9 100%),
+    radial-gradient(120% 100% at 85% 0%, #161622 0%, #1c1c2a 45%, #24234d 100%)
+  );
+  --hero-text: #ffffff;
+  --hero-text-muted: light-dark(rgb(255 255 255 / 0.88), rgb(255 255 255 / 0.82));
+  --float-bg: light-dark(rgba(255 255 255 / 0.96), rgba(28 28 42 / 0.96));
+  --float-border: light-dark(rgba(255 255 255 / 0.4), rgba(255 255 255 / 0.08));
+}
+
+/* Reflect a manual theme override set via the toggle. The base declaration
+ * above remains `light dark`, so the site follows the OS when no override exists.
+ */
+:root:has(> head > meta[name="color-scheme"][content="dark"]) {
+  color-scheme: dark;
+}
+
+:root:has(> head > meta[name="color-scheme"][content="light"]) {
+  color-scheme: light;
+}
+
+/* High contrast mode (Windows): fall back to system colors. */
+@media (forced-colors: active) {
+  :root {
+    --primary: LinkText;
+    --brand: LinkText;
+    --brand-strong: LinkText;
+    --on-brand: Canvas;
+    --on-brand-strong: Canvas;
+    --accent-legacy: Highlight;
+    --ring: Highlight;
+    --border: CanvasText;
+    --border-subtle: CanvasText;
+    --danger: CanvasText;
+    --destructive: CanvasText;
+  }
+}

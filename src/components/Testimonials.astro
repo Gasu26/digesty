@@ -1,0 +1,394 @@
+---
+import { testimonials } from '../data/testimonials';
+import { SectionHeader, Card, CardContent, Badge } from './ui';
+import { Star, Quote } from '@lucide/astro';
+
+interface Props {
+  headless?: boolean;
+  compact?: boolean;
+}
+
+const { headless = false, compact = false } = Astro.props;
+
+const mid = Math.ceil(testimonials.length / 2);
+const topRow = testimonials.slice(0, mid);
+const bottomRow = testimonials.slice(mid);
+---
+
+<section id="testimonios" tabindex="-1" class="section">
+  <div class="container">
+    {!headless && (
+      <SectionHeader
+        eyebrow="Testimonios"
+        title="Lo que dicen nuestros comensales"
+        description="Opiniones de estudiantes universitarios y jóvenes profesionales en Arequipa."
+        align="center"
+        class="mx-auto text-center"
+      />
+    )}
+
+    {/* Static accessible grid shown when motion is reduced or JS is unavailable. */}
+    <ul class="testimonial-grid" role="list" aria-label="Testimonios">
+      {testimonials.map((item) => (
+        <li>
+          <Card class="testimonial-card h-full" data-testimonial={item.id}>
+            <CardContent class="testimonial-content">
+              <Quote size={24} aria-hidden="true" class="quote-icon" />
+              <figure class="testimonial-figure">
+                <blockquote cite="https://www.instagram.com/digesty_global/">
+                  <p>{item.quote}</p>
+                </blockquote>
+                <figcaption>
+                  <span class="testimonial-name">{item.name}</span>
+                  <span class="testimonial-role">{item.role}</span>
+                  {item.plan && (
+                    <Badge variant="secondary" class="testimonial-plan">Plan {item.plan}</Badge>
+                  )}
+                  <span class="testimonial-rating" aria-label={`${item.rating} de 5 estrellas`}>
+                    {Array.from({ length: 5 }).map((_, i) => (
+                      <Star
+                        size={16}
+                        aria-hidden="true"
+                        fill={i < item.rating ? 'currentColor' : 'none'}
+                        class={i < item.rating ? 'star--filled' : 'star--empty'}
+                      />
+                    ))}
+                  </span>
+                </figcaption>
+              </figure>
+            </CardContent>
+          </Card>
+        </li>
+      ))}
+    </ul>
+
+    {/* Animated marquee shown when motion is allowed. */}
+    <div
+      class="marquee"
+      role="region"
+      tabindex="0"
+      aria-label={compact ? 'Testimonios en movimiento' : 'Carrusel de testimonios'}
+    >
+      <div class="marquee-viewport" aria-hidden="false">
+        <div class="marquee-track marquee-track--forward" role="list">
+          {(compact ? testimonials : topRow).map((item) => (
+            <div class="marquee-item">
+              <Card class="testimonial-card h-full" data-testimonial={item.id}>
+                <CardContent class="testimonial-content">
+                  <Quote size={24} aria-hidden="true" class="quote-icon" />
+                  <figure class="testimonial-figure">
+                    <blockquote cite="https://www.instagram.com/digesty_global/">
+                      <p>{item.quote}</p>
+                    </blockquote>
+                    <figcaption>
+                      <span class="testimonial-name">{item.name}</span>
+                      <span class="testimonial-role">{item.role}</span>
+                      {item.plan && (
+                        <Badge variant="secondary" class="testimonial-plan">Plan {item.plan}</Badge>
+                      )}
+                      <span class="testimonial-rating" aria-label={`${item.rating} de 5 estrellas`}>
+                        {Array.from({ length: 5 }).map((_, i) => (
+                          <Star
+                            size={16}
+                            aria-hidden="true"
+                            fill={i < item.rating ? 'currentColor' : 'none'}
+                            class={i < item.rating ? 'star--filled' : 'star--empty'}
+                          />
+                        ))}
+                      </span>
+                    </figcaption>
+                  </figure>
+                </CardContent>
+              </Card>
+            </div>
+          ))}
+        </div>
+        <div class="marquee-track marquee-track--forward" aria-hidden="true" role="list">
+          {(compact ? testimonials : topRow).map((item) => (
+            <div class="marquee-item">
+              <Card class="testimonial-card h-full" data-testimonial={item.id}>
+                <CardContent class="testimonial-content">
+                  <Quote size={24} aria-hidden="true" class="quote-icon" />
+                  <figure class="testimonial-figure">
+                    <blockquote cite="https://www.instagram.com/digesty_global/">
+                      <p>{item.quote}</p>
+                    </blockquote>
+                    <figcaption>
+                      <span class="testimonial-name">{item.name}</span>
+                      <span class="testimonial-role">{item.role}</span>
+                      {item.plan && (
+                        <Badge variant="secondary" class="testimonial-plan">Plan {item.plan}</Badge>
+                      )}
+                      <span class="testimonial-rating" aria-label={`${item.rating} de 5 estrellas`}>
+                        {Array.from({ length: 5 }).map((_, i) => (
+                          <Star
+                            size={16}
+                            aria-hidden="true"
+                            fill={i < item.rating ? 'currentColor' : 'none'}
+                            class={i < item.rating ? 'star--filled' : 'star--empty'}
+                          />
+                        ))}
+                      </span>
+                    </figcaption>
+                  </figure>
+                </CardContent>
+              </Card>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {!compact && (
+        <div class="marquee-viewport" aria-hidden="false">
+          <div class="marquee-track marquee-track--reverse" role="list">
+            {bottomRow.map((item) => (
+              <div class="marquee-item">
+                <Card class="testimonial-card h-full" data-testimonial={item.id}>
+                  <CardContent class="testimonial-content">
+                    <Quote size={24} aria-hidden="true" class="quote-icon" />
+                    <figure class="testimonial-figure">
+                      <blockquote cite="https://www.instagram.com/digesty_global/">
+                        <p>{item.quote}</p>
+                      </blockquote>
+                      <figcaption>
+                        <span class="testimonial-name">{item.name}</span>
+                        <span class="testimonial-role">{item.role}</span>
+                        {item.plan && (
+                          <Badge variant="secondary" class="testimonial-plan">Plan {item.plan}</Badge>
+                        )}
+                        <span class="testimonial-rating" aria-label={`${item.rating} de 5 estrellas`}>
+                          {Array.from({ length: 5 }).map((_, i) => (
+                            <Star
+                              size={16}
+                              aria-hidden="true"
+                              fill={i < item.rating ? 'currentColor' : 'none'}
+                              class={i < item.rating ? 'star--filled' : 'star--empty'}
+                            />
+                          ))}
+                        </span>
+                      </figcaption>
+                    </figure>
+                  </CardContent>
+                </Card>
+              </div>
+            ))}
+          </div>
+          <div class="marquee-track marquee-track--reverse" aria-hidden="true" role="list">
+            {bottomRow.map((item) => (
+              <div class="marquee-item">
+                <Card class="testimonial-card h-full" data-testimonial={item.id}>
+                  <CardContent class="testimonial-content">
+                    <Quote size={24} aria-hidden="true" class="quote-icon" />
+                    <figure class="testimonial-figure">
+                      <blockquote cite="https://www.instagram.com/digesty_global/">
+                        <p>{item.quote}</p>
+                      </blockquote>
+                      <figcaption>
+                        <span class="testimonial-name">{item.name}</span>
+                        <span class="testimonial-role">{item.role}</span>
+                        {item.plan && (
+                          <Badge variant="secondary" class="testimonial-plan">Plan {item.plan}</Badge>
+                        )}
+                        <span class="testimonial-rating" aria-label={`${item.rating} de 5 estrellas`}>
+                          {Array.from({ length: 5 }).map((_, i) => (
+                            <Star
+                              size={16}
+                              aria-hidden="true"
+                              fill={i < item.rating ? 'currentColor' : 'none'}
+                              class={i < item.rating ? 'star--filled' : 'star--empty'}
+                            />
+                          ))}
+                        </span>
+                      </figcaption>
+                    </figure>
+                  </CardContent>
+                </Card>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+    </div>
+  </div>
+</section>
+
+<style>
+  .testimonial-grid {
+    display: grid;
+    gap: 1.5rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .testimonial-card {
+    block-size: 100%;
+    inline-size: 18rem;
+  }
+
+  .testimonial-content {
+    display: flex;
+    flex-direction: column;
+    block-size: 100%;
+    gap: 0.75rem;
+    padding: 1.75rem;
+  }
+
+  .quote-icon {
+    color: var(--accent-foreground);
+    opacity: 0.5;
+  }
+
+  .testimonial-figure {
+    display: flex;
+    flex-direction: column;
+    block-size: 100%;
+    margin: 0;
+  }
+
+  .testimonial-figure blockquote {
+    margin: 0 0 1.25rem;
+    padding: 0;
+  }
+
+  .testimonial-figure blockquote p {
+    margin: 0;
+    font-size: 1.05rem;
+    color: var(--text);
+  }
+
+  .testimonial-figure figcaption {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    margin-block-start: auto;
+  }
+
+  .testimonial-name {
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .testimonial-role {
+    font-size: 0.9rem;
+    color: var(--text-muted);
+  }
+
+  .testimonial-plan {
+    align-self: flex-start;
+    margin-block-start: 0.35rem;
+  }
+
+  .testimonial-rating {
+    display: flex;
+    gap: 0.15rem;
+    margin-block-start: 0.5rem;
+  }
+
+  .star--filled {
+    color: var(--accent-foreground);
+  }
+
+  .star--empty {
+    color: var(--border-strong);
+  }
+
+  /* Marquee defaults to hidden; it is enabled only when motion is allowed. */
+  .marquee {
+    display: none;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .testimonial-grid {
+      display: none;
+    }
+
+    .marquee {
+      display: block;
+      margin-block-start: 2.5rem;
+    }
+
+    .marquee-viewport {
+      position: relative;
+      display: flex;
+      overflow: hidden;
+      margin-block-end: 1.25rem;
+      /* Soft fade masks at the edges so the loop feels continuous. */
+      mask-image: linear-gradient(
+        to right,
+        transparent,
+        black 4%,
+        black 96%,
+        transparent
+      );
+      -webkit-mask-image: linear-gradient(
+        to right,
+        transparent,
+        black 4%,
+        black 96%,
+        transparent
+      );
+    }
+
+    .marquee-viewport:last-of-type {
+      margin-block-end: 0;
+    }
+
+    .marquee-track {
+      display: flex;
+      flex-shrink: 0;
+      gap: 1.25rem;
+      /* Same space after the last card, so the seam between a track and its duplicate matches the gap. */
+      padding-inline-end: 1.25rem;
+      inline-size: max-content;
+      will-change: transform;
+    }
+
+    .marquee-track--forward {
+      animation: marquee-forward 55s linear infinite;
+    }
+
+    .marquee-track--reverse {
+      animation: marquee-reverse 60s linear infinite;
+    }
+
+    .marquee:hover .marquee-track,
+    .marquee:focus-within .marquee-track {
+      animation-play-state: paused;
+    }
+
+    .marquee-item {
+      flex-shrink: 0;
+    }
+  }
+
+  @keyframes marquee-forward {
+    from {
+      transform: translateX(0);
+    }
+    to {
+      transform: translateX(-100%);
+    }
+  }
+
+  @keyframes marquee-reverse {
+    from {
+      transform: translateX(-100%);
+    }
+    to {
+      transform: translateX(0);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .testimonial-grid {
+      display: grid;
+    }
+
+    .marquee {
+      display: none;
+    }
+  }
+</style>

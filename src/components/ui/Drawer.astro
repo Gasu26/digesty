@@ -1,0 +1,220 @@
+---
+import { X, Menu } from '@lucide/astro';
+import type { HTMLAttributes } from 'astro/types';
+
+export interface Props extends HTMLAttributes<'dialog'> {
+  id: string;
+  triggerLabel?: string;
+  side?: 'left' | 'right';
+}
+
+const {
+  id,
+  triggerLabel = 'Menú',
+  side = 'right',
+  class: className,
+  ...rest
+} = Astro.props;
+---
+
+<button
+  type="button"
+  class="drawer-trigger inline-flex items-center justify-center rounded-md border border-input bg-background p-2 text-foreground shadow-sm hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+  aria-label={triggerLabel}
+  aria-expanded="false"
+  aria-controls={id}
+  data-drawer-trigger={id}
+>
+  <Menu size={20} />
+</button>
+
+<dialog
+  {id}
+  role="dialog"
+  class:list={['drawer', `drawer--${side}`, className]}
+  aria-label={triggerLabel}
+  aria-modal="true"
+  data-drawer-side={side}
+  {...rest}
+>
+  <div class="drawer-backdrop" data-drawer-backdrop></div>
+  <div class="drawer-panel">
+    <div class="drawer-header">
+      <span class="font-pixel text-lg">{triggerLabel}</span>
+      <button
+        type="button"
+        class="drawer-close rounded-md p-2 hover:bg-accent"
+        aria-label="Cerrar menú"
+        data-drawer-close={id}
+        autofocus
+      >
+        <X size={20} />
+      </button>
+    </div>
+    <div class="drawer-body">
+      <slot />
+    </div>
+  </div>
+</dialog>
+
+<style>
+  .drawer {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    background: transparent;
+    border: 0;
+    overflow: hidden;
+    display: none;
+    transition:
+      display 0.3s ease,
+      overlay 0.3s ease;
+    transition-behavior: allow-discrete;
+  }
+
+  .drawer[open] {
+    display: block;
+  }
+
+  .drawer::backdrop {
+    display: none;
+  }
+
+  .drawer-backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgb(0 0 0 / 0.4);
+    opacity: 0;
+    transition: opacity 0.3s ease;
+  }
+
+  .drawer-panel {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: min(20rem, 85dvw);
+    max-width: 100%;
+    background: var(--surface);
+    color: var(--text);
+    box-shadow: var(--shadow-lg);
+    display: flex;
+    flex-direction: column;
+    transform: translateX(0);
+    transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .drawer--right .drawer-panel {
+    right: 0;
+    transform: translateX(100%);
+  }
+
+  .drawer--left .drawer-panel {
+    left: 0;
+    transform: translateX(-100%);
+  }
+
+  .drawer[open] .drawer-backdrop {
+    opacity: 1;
+  }
+
+  .drawer[open] .drawer-panel {
+    transform: translateX(0);
+  }
+
+  @starting-style {
+    .drawer[open] .drawer-backdrop {
+      opacity: 0;
+    }
+
+    .drawer--right[open] .drawer-panel {
+      transform: translateX(100%);
+    }
+
+    .drawer--left[open] .drawer-panel {
+      transform: translateX(-100%);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .drawer,
+    .drawer-backdrop,
+    .drawer-panel {
+      transition: none;
+    }
+  }
+
+  .drawer-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1rem 1.25rem;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  .drawer-close {
+    color: var(--text);
+    background: transparent;
+    border: 0;
+    cursor: pointer;
+  }
+
+  .drawer-body {
+    flex: 1 1 auto;
+    overflow-y: auto;
+    padding: 1rem;
+  }
+</style>
+
+<script>
+  (function () {
+    const drawers = document.querySelectorAll<HTMLDialogElement>('dialog.drawer:not([data-drawer-initialized])');
+
+    drawers.forEach((drawer) => {
+      drawer.setAttribute('data-drawer-initialized', 'true');
+      const id = drawer.id;
+      const trigger = document.querySelector<HTMLButtonElement>(`[data-drawer-trigger="${id}"]`);
+      const closeBtn = document.querySelector<HTMLButtonElement>(`[data-drawer-close="${id}"]`);
+      const backdrop = drawer.querySelector<HTMLDivElement>('[data-drawer-backdrop]');
+
+      const open = () => {
+        if (drawer.open) return;
+        drawer.showModal();
+        trigger?.setAttribute('aria-expanded', 'true');
+      };
+
+      const close = () => {
+        if (!drawer.open) return;
+        drawer.close();
+        trigger?.setAttribute('aria-expanded', 'false');
+        trigger?.focus();
+      };
+
+      trigger?.addEventListener('click', open);
+      closeBtn?.addEventListener('click', close);
+      backdrop?.addEventListener('click', close);
+
+      drawer.addEventListener('cancel', (event) => {
+        if (event.cancelable) {
+          event.preventDefault();
+          close();
+        }
+      });
+
+      drawer.addEventListener('click', (event) => {
+        const panel = drawer.querySelector('.drawer-panel');
+        if (panel && !panel.contains(event.target as Node)) {
+          close();
+        }
+      });
+
+      drawer.querySelectorAll('a').forEach((link) => {
+        link.addEventListener('click', () => close());
+      });
+    });
+  })();
+</script>

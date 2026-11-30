@@ -1,0 +1,433 @@
+---
+import {
+  digestiveConditions,
+  commonAllergens,
+} from '../data/menu';
+import { Card, CardContent, Badge, Button } from './ui';
+import { Sparkles, AlertTriangle, RotateCcw } from '@lucide/astro';
+
+const selectId = (value: string) =>
+  `filter-allergen-${value.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-')}`;
+---
+
+<div class="catalog-filters" data-catalog-filters>
+  <div class="container">
+    <search>
+      <Card class="filter-card">
+        <CardContent class="filter-card-content">
+          <form class="filter-form" id="catalog-filter-form" aria-labelledby="filters-title">
+            <h2 id="filters-title" class="visually-hidden">Filtros del catálogo</h2>
+
+            <div class="filter-group">
+              <label for="filter-condition">Filtrar por condición</label>
+              <select id="filter-condition" name="condition">
+                <option value="">Todas las condiciones</option>
+                {digestiveConditions.map((condition) => (
+                  <option value={condition}>{condition}</option>
+                ))}
+              </select>
+            </div>
+
+            <fieldset class="filter-group filter-group--allergens">
+              <legend>Excluir alérgenos</legend>
+              <div class="checkbox-row">
+                {commonAllergens.map((allergen) => {
+                  const id = selectId(allergen);
+                  return (
+                    <div class="checkbox-option">
+                      <input type="checkbox" id={id} name="excludeAllergens" value={allergen} />
+                      <label for={id}>{allergen}</label>
+                    </div>
+                  );
+                })}
+              </div>
+            </fieldset>
+
+            <Button variant="outline" size="sm" type="button" id="filter-reset">
+              <RotateCcw size={16} aria-hidden="true" />
+              Limpiar filtros
+            </Button>
+          </form>
+        </CardContent>
+      </Card>
+    </search>
+
+    <div class="catalog-status" aria-live="polite" aria-atomic="true">
+      <p class="results-count" data-results-count>
+        Mostrando todos los platos.
+      </p>
+    </div>
+
+    <div class="profile-banner" data-profile-banner hidden>
+      <Sparkles size={18} aria-hidden="true" />
+      <p>
+        <strong>Recomendado para ti</strong> según tu cuestionario. Los platos que contienen tus
+        alérgenos están ocultos por seguridad.
+      </p>
+      <Button variant="outline" size="sm" type="button" data-toggle-unsafe hidden>
+        Mostrar platos no seguros
+      </Button>
+    </div>
+
+    <div class="hidden-warning" data-hidden-warning hidden>
+      <AlertTriangle size={18} aria-hidden="true" />
+      <p>
+        <span data-hidden-count>0</span> plato(s) oculto(s) por contener:
+        <span data-hidden-allergens></span>.
+        <button class="text-button" type="button" data-toggle-unsafe>
+          Mostrar/ocultar
+        </button>
+      </p>
+    </div>
+  </div>
+
+  <slot />
+</div>
+
+<style>
+  .filter-card {
+    margin-block-end: 1.25rem;
+  }
+
+  .filter-card-content {
+    padding: 1.25rem;
+  }
+
+  .filter-form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 1rem;
+  }
+
+  .filter-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .filter-group label,
+  .filter-group legend {
+    font-weight: 600;
+    font-size: 0.95rem;
+  }
+
+  .filter-group select {
+    min-inline-size: 16rem;
+    font: inherit;
+    font-size: max(1rem, 1em);
+    color: var(--text);
+    background: var(--bg);
+    padding: 0.6rem 0.9rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+  }
+
+  .checkbox-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .checkbox-option {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.4rem 0.7rem;
+    background: var(--surface-alt);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-sm);
+  }
+
+  .checkbox-option input {
+    inline-size: 1.1rem;
+    block-size: 1.1rem;
+  }
+
+  .checkbox-option label {
+    font-weight: 500;
+  }
+
+  .catalog-status {
+    margin-block-end: 1rem;
+  }
+
+  .results-count {
+    margin: 0;
+    font-weight: 600;
+    color: var(--text-muted);
+  }
+
+  .profile-banner {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+    margin-block-end: 1rem;
+    padding: 0.85rem 1rem;
+    color: var(--brand-strong);
+    background: var(--brand-soft);
+    border: 1px solid var(--brand);
+    border-radius: var(--radius-sm);
+  }
+
+  .profile-banner svg {
+    flex-shrink: 0;
+    color: var(--accent-foreground);
+  }
+
+  .profile-banner p {
+    margin: 0;
+    flex: 1 1 auto;
+  }
+
+  .hidden-warning {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.5rem;
+    margin-block-end: 1rem;
+    padding: 0.85rem 1rem;
+    color: var(--text);
+    background: var(--danger-soft);
+    border: 1px solid var(--danger);
+    border-radius: var(--radius-sm);
+  }
+
+  .hidden-warning svg {
+    flex-shrink: 0;
+    margin-block-start: 0.15rem;
+    color: var(--danger);
+  }
+
+  .hidden-warning p {
+    margin: 0;
+  }
+
+  .text-button {
+    font: inherit;
+    font-weight: 600;
+    color: var(--brand-strong);
+    background: transparent;
+    border: 0;
+    border-bottom: 1px solid currentColor;
+    cursor: pointer;
+    padding: 0;
+  }
+
+  .dish.is-shown-unsafe article {
+    position: relative;
+  }
+
+  .dish.is-shown-unsafe article::before {
+    content: 'No seguro para ti';
+    display: block;
+    margin-block-end: 0.75rem;
+    padding: 0.35rem 0.75rem;
+    font-size: 0.85rem;
+    font-weight: 700;
+    text-align: center;
+    color: var(--danger);
+    background: var(--danger-soft);
+    border: 1px solid var(--danger);
+    border-radius: var(--radius-sm);
+  }
+
+  .visually-hidden:where(:not(:focus-within, :active)) {
+    position: absolute !important;
+    clip-path: inset(50%) !important;
+    overflow: hidden !important;
+    width: 1px !important;
+    height: 1px !important;
+    margin: -1px !important;
+    padding: 0 !important;
+    border: 0 !important;
+    white-space: nowrap !important;
+  }
+</style>
+
+<script>
+  import { getActiveProfile, hasAnyAllergen, matchesAny, normalizeTerm } from '../scripts/profile';
+
+  const container = document.querySelector<HTMLElement>('[data-catalog-filters]');
+  if (container) {
+    const grid = container.querySelector<HTMLElement>('[data-dish-grid]');
+    const form = container.querySelector<HTMLFormElement>('#catalog-filter-form');
+    const conditionSelect = container.querySelector<HTMLSelectElement>('#filter-condition');
+    const allergenCheckboxes = container.querySelectorAll<HTMLInputElement>(
+      'input[name="excludeAllergens"]',
+    );
+    const resetButton = container.querySelector<HTMLButtonElement>('#filter-reset');
+    const resultsCount = container.querySelector<HTMLElement>('[data-results-count]');
+    const profileBanner = container.querySelector<HTMLElement>('[data-profile-banner]');
+    const hiddenWarning = container.querySelector<HTMLElement>('[data-hidden-warning]');
+    const hiddenCount = container.querySelector<HTMLElement>('[data-hidden-count]');
+    const hiddenAllergens = container.querySelector<HTMLElement>('[data-hidden-allergens]');
+    const unsafeToggles = container.querySelectorAll<HTMLButtonElement>('[data-toggle-unsafe]');
+
+    let showingUnsafe = false;
+
+    const dishes = grid
+      ? Array.from(grid.querySelectorAll<HTMLElement>('.dish'))
+      : [];
+
+    let profile = await getActiveProfile();
+    let safetyAllergens = profile
+      ? [...profile.allergies, ...profile.intolerances]
+      : [];
+
+    const matchedSafetyAllergens = (dish: HTMLElement) => {
+      if (safetyAllergens.length === 0) return [];
+      const dishAllergens = (dish.dataset.allergens ?? '').split(',').filter(Boolean);
+      return safetyAllergens.filter((userA) =>
+        dishAllergens.some((dishA) => normalizeTerm(dishA) === normalizeTerm(userA)),
+      );
+    };
+
+    const getSelectedAllergens = () =>
+      Array.from(allergenCheckboxes)
+        .filter((input) => input.checked)
+        .map((input) => input.value);
+
+    const getSelectedCondition = () => conditionSelect?.value ?? '';
+
+    const dishMatchesCondition = (dish: HTMLElement, condition: string) => {
+      if (!condition) return true;
+      const conditions = (dish.dataset.conditions ?? '').split(',').filter(Boolean);
+      return normalizeTerm(condition) === '' || matchesAny([condition], conditions);
+    };
+
+    const dishMatchesAllergenFilter = (dish: HTMLElement, allergens: string[]) => {
+      if (allergens.length === 0) return true;
+      const dishAllergens = (dish.dataset.allergens ?? '').split(',').filter(Boolean);
+      return !hasAnyAllergen(allergens, dishAllergens);
+    };
+
+    const dishHasSafetyAllergen = (dish: HTMLElement) => {
+      if (safetyAllergens.length === 0) return false;
+      const dishAllergens = (dish.dataset.allergens ?? '').split(',').filter(Boolean);
+      return hasAnyAllergen(safetyAllergens, dishAllergens);
+    };
+
+    const dishIsRecommended = (dish: HTMLElement) => {
+      if (!profile || profile.conditions.length === 0) return false;
+      const conditions = (dish.dataset.conditions ?? '').split(',').filter(Boolean);
+      return matchesAny(profile.conditions, conditions);
+    };
+
+    const updateView = () => {
+      const condition = getSelectedCondition();
+      const excludeAllergens = getSelectedAllergens();
+
+      let visibleCount = 0;
+      let unsafeCount = 0;
+      const unsafeAllergenSet = new Set<string>();
+
+      dishes.forEach((dish) => {
+        const matchesCondition = dishMatchesCondition(dish, condition);
+        const matchesAllergenFilter = dishMatchesAllergenFilter(dish, excludeAllergens);
+        const unsafe = dishHasSafetyAllergen(dish);
+        const recommended = dishIsRecommended(dish);
+        const matchedAllergens = unsafe ? matchedSafetyAllergens(dish) : [];
+
+        dish.classList.toggle('is-recommended', recommended);
+        dish.classList.toggle('is-hidden-by-allergen', unsafe && !showingUnsafe);
+        dish.classList.toggle('is-shown-unsafe', unsafe && showingUnsafe);
+        dish.classList.toggle('is-filtered-out', !matchesCondition || !matchesAllergenFilter);
+
+        const addButton = dish.querySelector<HTMLButtonElement>('[data-add-to-cart]');
+        if (addButton) {
+          if (unsafe && showingUnsafe) {
+            addButton.disabled = true;
+            addButton.textContent = `No seguro: contiene ${matchedAllergens.join(', ')}`;
+          } else {
+            const isAvailable = addButton.dataset.available !== 'false';
+            addButton.disabled = !isAvailable;
+            const label = addButton.querySelector('svg')?.nextSibling;
+            if (label && label.nodeType === Node.TEXT_NODE) {
+              label.textContent = isAvailable ? ' Agregar al pedido' : ' No disponible';
+            } else {
+              addButton.textContent = isAvailable ? 'Agregar al pedido' : 'No disponible';
+            }
+          }
+        }
+
+        const hiddenByFilter =
+          dish.classList.contains('is-filtered-out') ||
+          dish.classList.contains('is-hidden-by-allergen');
+        if (!hiddenByFilter) visibleCount += 1;
+
+        if (unsafe) {
+          unsafeCount += 1;
+          matchedAllergens.forEach((a) => unsafeAllergenSet.add(normalizeTerm(a)));
+        }
+      });
+
+      if (resultsCount) {
+        const total = dishes.length;
+        const hidden = total - visibleCount;
+        resultsCount.textContent = hidden
+          ? `Mostrando ${visibleCount} de ${total} platos.`
+          : `Mostrando ${visibleCount} platos.`;
+      }
+
+      if (profileBanner) {
+        profileBanner.hidden = !profile;
+      }
+
+      unsafeToggles.forEach((btn) => {
+        btn.hidden = unsafeCount === 0;
+      });
+
+      if (hiddenWarning) {
+        hiddenWarning.hidden = unsafeCount === 0;
+      }
+      if (hiddenCount) {
+        hiddenCount.textContent = String(unsafeCount);
+      }
+      if (hiddenAllergens) {
+        hiddenAllergens.textContent = Array.from(unsafeAllergenSet).join(', ');
+      }
+    };
+
+    conditionSelect?.addEventListener('change', updateView);
+    allergenCheckboxes.forEach((input) => input.addEventListener('change', updateView));
+
+    window.addEventListener('hashchange', async () => {
+      profile = await getActiveProfile();
+      safetyAllergens = profile
+        ? [...profile.allergies, ...profile.intolerances]
+        : [];
+      updateView();
+    });
+
+    resetButton?.addEventListener('click', () => {
+      if (conditionSelect) conditionSelect.value = '';
+      allergenCheckboxes.forEach((input) => (input.checked = false));
+      showingUnsafe = false;
+      updateView();
+      conditionSelect?.focus();
+    });
+
+    const updateUnsafeToggleText = () => {
+      unsafeToggles.forEach((btn) => {
+        btn.textContent = showingUnsafe
+          ? 'Ocultar platos no seguros'
+          : 'Mostrar platos no seguros';
+      });
+    };
+
+    unsafeToggles.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        showingUnsafe = !showingUnsafe;
+        updateUnsafeToggleText();
+        updateView();
+      });
+    });
+
+    updateView();
+  }
+</script>

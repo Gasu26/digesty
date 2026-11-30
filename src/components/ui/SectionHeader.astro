@@ -1,0 +1,20 @@
+---
+import { cn } from './_utils';
+
+export interface Props {
+  eyebrow?: string;
+  title?: string;
+  description?: string;
+  align?: 'left' | 'center';
+  class?: string;
+}
+
+const { eyebrow, title, description, align = 'left', class: className } = Astro.props;
+const wrapperClasses = cn('max-w-2xl', align === 'center' && 'mx-auto text-center', className);
+---
+
+<div class={wrapperClasses}>
+  {eyebrow && <span class="eyebrow">{eyebrow}</span>}
+  {title && <h2 class="font-pixel text-3xl md:text-4xl">{title}</h2>}
+  {description && <p class="text-muted-foreground mt-3">{description}</p>}
+</div>

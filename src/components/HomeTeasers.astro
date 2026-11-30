@@ -1,0 +1,177 @@
+---
+import { SectionHeader, Card, CardContent } from './ui';
+import { Utensils, Route, CalendarDays, ClipboardList, Heart, MessageSquareText, CircleHelp, MessageCircle, TrendingUp, ArrowRight } from '@lucide/astro';
+
+const base = import.meta.env.BASE_URL;
+const pageHref = (href: string) => {
+  const cleanBase = base.replace(/\/+$/, '') || '/';
+  const cleanHref = href.replace(/^\/+/, '');
+  return cleanBase === '/' ? `/${cleanHref}` : `${cleanBase}/${cleanHref}`;
+};
+
+const teasers = [
+  {
+    href: '/almuerzos',
+    title: 'Almuerzos',
+    desc: 'Catálogo filtrable con ingredientes, alérgenos identificados y valores nutricionales referenciales.',
+    icon: Utensils,
+  },
+  {
+    href: '/como-funciona',
+    title: 'Cómo funciona',
+    desc: 'Elige tu plan, haz tu pedido y recíbelo en un punto de encuentro en la universidad.',
+    icon: Route,
+  },
+  {
+    href: '/planes',
+    title: 'Planes',
+    desc: 'Diario, semanal o mensual. Elige el ritmo que se ajuste a tu semana.',
+    icon: CalendarDays,
+  },
+  {
+    href: '/personalizacion',
+    title: 'Personalización',
+    desc: 'Responde el cuestionario digestivo y descubre recomendaciones visuales sin guardar datos.',
+    icon: ClipboardList,
+  },
+  {
+    href: '/nosotros',
+    title: 'Nosotros',
+    desc: 'Conoce la propuesta de Digesty y los valores que guían nuestros almuerzos.',
+    icon: Heart,
+  },
+  {
+    href: '/testimonios',
+    title: 'Testimonios',
+    desc: 'Lee opiniones de estudiantes universitarios y jóvenes profesionales en Arequipa.',
+    icon: MessageSquareText,
+  },
+  {
+    href: '/preguntas',
+    title: 'Preguntas',
+    desc: 'Resolvemos las dudas más comunes sobre planes, pedidos y personalización.',
+    icon: CircleHelp,
+  },
+  {
+    href: '/contacto',
+    title: 'Contacto',
+    desc: 'Haz tu pedido por WhatsApp o escríbenos por Instagram o correo.',
+    icon: MessageCircle,
+  },
+  {
+    href: '/inversores',
+    title: 'Inversores',
+    desc: 'Resumen del problema, mercado, modelo de negocio, equipo y hoja de ruta.',
+    icon: TrendingUp,
+  },
+];
+---
+
+<section class="section" aria-labelledby="explora-titulo">
+  <div class="container">
+    <SectionHeader
+      eyebrow="Explora"
+      title="Todo lo que necesitas para comer mejor"
+      align="center"
+      class="mx-auto text-center"
+    />
+
+    <ul class="teaser-grid" role="list">
+      {teasers.map((item) => (
+        <li>
+          <a class="teaser-card" href={pageHref(item.href)}>
+            <Card class="teaser-inner h-full">
+              <CardContent class="teaser-content">
+                <span class="teaser-icon" aria-hidden="true">
+                  <item.icon size={24} />
+                </span>
+                <h3>{item.title}</h3>
+                <p>{item.desc}</p>
+                <span class="teaser-link">
+                  Ver más
+                  <ArrowRight size={14} aria-hidden="true" />
+                </span>
+              </CardContent>
+            </Card>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .teaser-grid {
+    display: grid;
+    gap: 1.25rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+    margin-block-start: 2rem;
+    margin-block-end: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .teaser-card {
+    display: flex;
+    flex-direction: column;
+    block-size: 100%;
+    color: var(--text);
+    text-decoration: none;
+  }
+
+  .teaser-inner {
+    block-size: 100%;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  .teaser-card:hover .teaser-inner {
+    transform: translateY(-0.25rem);
+    box-shadow: var(--shadow-lg);
+  }
+
+  .teaser-content {
+    display: flex;
+    flex-direction: column;
+    block-size: 100%;
+    padding: 1.75rem;
+    gap: 0.5rem;
+  }
+
+  .teaser-icon {
+    display: grid;
+    place-items: center;
+    inline-size: 2.75rem;
+    aspect-ratio: 1;
+    margin-block-end: 0.25rem;
+    color: var(--brand);
+    background: var(--brand-soft);
+    border-radius: 50%;
+  }
+
+  .teaser-card h3 {
+    color: var(--brand-strong);
+    margin-block-end: 0;
+  }
+
+  .teaser-card p {
+    margin: 0;
+    color: var(--text-muted);
+    font-size: 0.95rem;
+  }
+
+  .teaser-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    margin-block-start: auto;
+    padding-block-start: 1rem;
+    font-weight: 600;
+    color: var(--brand-strong);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .teaser-inner {
+      transition: none;
+    }
+  }
+</style>

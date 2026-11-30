@@ -1,0 +1,17 @@
+---
+import { cn } from './_utils';
+
+export interface Props extends astroHTML.JSX.HTMLAttributes {
+  as?: 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6' | 'p';
+}
+
+const { as: Tag = 'h3', class: className, ...rest } = Astro.props;
+const classes = cn(
+  'font-sans text-2xl font-semibold leading-none tracking-tight',
+  className,
+);
+---
+
+<Tag class={classes} {...rest}>
+  <slot />
+</Tag>

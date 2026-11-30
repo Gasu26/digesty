@@ -1,0 +1,14 @@
+---
+import Page from '../layouts/Page.astro';
+import CatalogFilters from '../components/CatalogFilters.astro';
+import Menu from '../components/Menu.astro';
+---
+
+<Page
+  title="Almuerzos"
+  intro="Revisa nuestro catálogo de almuerzos suaves. Cada plato indica ingredientes, alérgenos identificados y valores nutricionales referenciales."
+>
+  <CatalogFilters>
+    <Menu headless />
+  </CatalogFilters>
+</Page>

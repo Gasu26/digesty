@@ -1,0 +1,360 @@
+---
+import Base from '../layouts/Base.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { Card, CardContent, Button, Input, Label } from '../components/ui';
+import { LogIn, Eye, EyeOff } from '@lucide/astro';
+
+const title = 'Iniciar sesión';
+const base = import.meta.env.BASE_URL;
+const cleanBase = base.replace(/\/+$/, '') || '/';
+
+function isInternalPath(value: string): boolean {
+  if (!value || !value.startsWith('/')) return false;
+  // Reject protocol-relative and absolute URLs; browsers also treat "/\host" like "//host".
+  if (/^\/\//.test(value) || value.includes('\\')) return false;
+  // Reject anything that looks like a scheme (e.g. https://evil.example).
+  if (/^[a-z][a-z0-9+.-]*:/i.test(value)) return false;
+  return true;
+}
+
+const rawNext = decodeURIComponent(Astro.url.searchParams.get('next') ?? '/cuenta');
+const next = isInternalPath(rawNext) ? rawNext : '/cuenta';
+const nextHref = cleanBase === '/' ? next : `${cleanBase}${next}`;
+const registerHref = cleanBase === '/' ? '/registro' : `${cleanBase}/registro`;
+---
+
+<Base title={title}>
+  <Header />
+  <main id="contenido">
+    <div class="container auth-layout">
+      <div class="auth-split">
+        <div class="auth-brand">
+          <h1 class="auth-brand-title">Bienvenido de vuelta</h1>
+          <p class="auth-brand-lead">
+            Accede a tu cuenta para ver tus pedidos, gestionar tu suscripción y recibir
+            recomendaciones adaptadas a tu digestión.
+          </p>
+          <ul class="auth-benefits" role="list">
+            <li>Seguimiento de pedidos en tiempo real</li>
+            <li>Perfil digestivo guardado de forma segura</li>
+            <li>Historial de pagos y suscripciones</li>
+          </ul>
+        </div>
+
+        <Card class="auth-card">
+          <CardContent class="auth-card-content">
+            <h2 class="auth-title">Inicia sesión</h2>
+            <p class="auth-lead">Ingresa tus credenciales para continuar.</p>
+
+            <form class="auth-form" id="login-form" data-next={nextHref} novalidate>
+              <div class="field">
+                <Label for="login-email">Correo electrónico</Label>
+                <Input
+                  id="login-email"
+                  name="email"
+                  type="email"
+                  autocomplete="username"
+                  spellcheck="false"
+                  required
+                  placeholder="tu@correo.example"
+                  data-error="login-email-error"
+                />
+                <p id="login-email-error" class="error-msg">Escribe un correo válido.</p>
+              </div>
+
+              <div class="field">
+                <Label for="login-password">Contraseña</Label>
+                <div class="password-field">
+                  <Input
+                    id="login-password"
+                    name="password"
+                    type="password"
+                    autocomplete="current-password"
+                    required
+                    minlength="8"
+                    placeholder="Tu contraseña"
+                    data-error="login-password-error"
+                  />
+                  <button
+                    class="password-toggle"
+                    type="button"
+                    data-toggle-password="login-password"
+                    aria-label="Mostrar contraseña"
+                    aria-pressed="false"
+                  >
+                    <span class="toggle-icon toggle-icon--show"><Eye size={18} /></span>
+                    <span class="toggle-icon toggle-icon--hide" hidden><EyeOff size={18} /></span>
+                  </button>
+                </div>
+                <p id="login-password-error" class="error-msg">Escribe tu contraseña.</p>
+              </div>
+
+              <div class="field field--checkbox">
+                <input id="login-remember" name="remember" type="checkbox" checked />
+                <Label for="login-remember">Mantener sesión iniciada</Label>
+              </div>
+
+              <Button type="submit" class="auth-submit" disabled>
+                <LogIn size={16} aria-hidden="true" />
+                Iniciar sesión
+              </Button>
+            </form>
+
+            <p class="auth-switch">
+              ¿No tienes cuenta? <a href={registerHref}>Crear cuenta</a>
+            </p>
+
+            <div class="auth-status" role="status" aria-live="polite" aria-atomic="true"></div>
+          </CardContent>
+        </Card>
+      </div>
+    </div>
+  </main>
+  <Footer />
+</Base>
+
+<script>
+  import { login } from '../scripts/session';
+
+  const form = document.getElementById('login-form') as HTMLFormElement | null;
+  if (form) {
+    const submitButton = form.querySelector<HTMLButtonElement>('button[type="submit"]');
+    submitButton?.removeAttribute('disabled');
+
+    form.querySelectorAll<HTMLButtonElement>('[data-toggle-password]').forEach((button) => {
+      button.addEventListener('click', () => {
+        const inputId = button.getAttribute('data-toggle-password');
+        const input = inputId ? document.getElementById(inputId) : null;
+        if (!(input instanceof HTMLInputElement)) return;
+        const show = input.type === 'password';
+        input.type = show ? 'text' : 'password';
+        button.setAttribute('aria-pressed', String(show));
+        button.setAttribute('aria-label', show ? 'Ocultar contraseña' : 'Mostrar contraseña');
+        const showIcon = button.querySelector<HTMLElement>('.toggle-icon--show');
+        const hideIcon = button.querySelector<HTMLElement>('.toggle-icon--hide');
+        if (showIcon) showIcon.hidden = show;
+        if (hideIcon) hideIcon.hidden = !show;
+      });
+    });
+
+    const status = form.closest('.auth-card')?.querySelector('.auth-status');
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      if (status) {
+        status.textContent = '';
+        status.classList.remove('auth-status--error');
+      }
+
+      const email = form.querySelector<HTMLInputElement>('input[name="email"]')?.value.trim() ?? '';
+      const password = form.querySelector<HTMLInputElement>('input[name="password"]')?.value ?? '';
+      const remember = form.querySelector<HTMLInputElement>('input[name="remember"]')?.checked ?? false;
+
+      const user = await login(email, password, remember);
+      if (user) {
+        const base = (import.meta.env.BASE_URL as string | undefined) ?? '/';
+        const cleanBase = base.replace(/\/+$/, '') || '/';
+        const pageHref = (href: string) => {
+          const cleanHref = href.replace(/^\/+/, '');
+          return cleanBase === '/' ? `/${cleanHref}` : `${cleanBase}/${cleanHref}`;
+        };
+
+        function isInternalPath(value: string): boolean {
+          if (!value || !value.startsWith('/')) return false;
+          if (/^\/\//.test(value) || value.includes('\\')) return false;
+          if (/^[a-z][a-z0-9+.-]*:/i.test(value)) return false;
+          return true;
+        }
+
+        const params = new URLSearchParams(window.location.search);
+        const rawNext = decodeURIComponent(params.get('next') ?? form.dataset.next ?? '/cuenta');
+        let next = isInternalPath(rawNext) ? rawNext : pageHref('/cuenta');
+        if (cleanBase !== '/' && !next.startsWith(cleanBase)) {
+          next = `${cleanBase}${next}`;
+        }
+        window.location.href = user.role === 'admin' ? pageHref('/admin') : next;
+      } else {
+        if (status) {
+          status.textContent = 'Correo o contraseña incorrectos.';
+          status.classList.add('auth-status--error');
+        }
+      }
+    });
+  }
+</script>
+
+<style>
+  .auth-layout {
+    padding-block: var(--space-section);
+  }
+
+  .auth-split {
+    display: grid;
+    gap: 2rem;
+    grid-template-columns: 1fr;
+    align-items: start;
+    max-inline-size: 72rem;
+    margin-inline: auto;
+  }
+
+  @media (min-width: 900px) {
+    .auth-split {
+      grid-template-columns: 1fr 1.1fr;
+    }
+  }
+
+  .auth-brand {
+    padding: clamp(1.5rem, 5vw, 3rem);
+    color: var(--on-brand);
+    background: linear-gradient(135deg, var(--brand-strong), var(--brand));
+    border-radius: var(--radius);
+  }
+
+  .auth-brand-title {
+    font-family: var(--font-display);
+    font-size: clamp(1.75rem, 5vw, 2.75rem);
+    margin-block-end: 0.75rem;
+  }
+
+  .auth-brand-lead {
+    font-size: 1.1rem;
+    margin-block-end: 1.5rem;
+    opacity: 0.95;
+  }
+
+  .auth-benefits {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  .auth-benefits li {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .auth-benefits li::before {
+    content: '✓';
+    display: inline-grid;
+    place-items: center;
+    inline-size: 1.5rem;
+    block-size: 1.5rem;
+    font-weight: 800;
+    background: var(--accent-soft);
+    color: var(--accent-foreground);
+    border-radius: 50%;
+  }
+
+  .auth-card {
+    max-inline-size: 32rem;
+    margin-inline: auto;
+    inline-size: 100%;
+  }
+
+  .auth-card-content {
+    padding: clamp(1.5rem, 5vw, 2.5rem);
+  }
+
+  .auth-title {
+    font-size: 1.6rem;
+    color: var(--brand-strong);
+    margin-block-end: 0.25rem;
+  }
+
+  .auth-lead {
+    color: var(--text-muted);
+    margin-block-end: 1.5rem;
+  }
+
+  .auth-form {
+    display: grid;
+    gap: 1.25rem;
+  }
+
+  .field {
+    display: grid;
+    gap: 0.35rem;
+  }
+
+  .field--checkbox {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+  }
+
+  .field--checkbox input {
+    inline-size: 1.15rem;
+    block-size: 1.15rem;
+    accent-color: var(--brand);
+  }
+
+  .field--checkbox label {
+    font-weight: 500;
+    margin: 0;
+  }
+
+  .password-field {
+    display: flex;
+    gap: 0.5rem;
+  }
+
+  .password-field :global(input) {
+    flex: 1;
+  }
+
+  .password-toggle {
+    display: inline-grid;
+    place-items: center;
+    inline-size: 2.75rem;
+    flex-shrink: 0;
+    color: var(--brand-strong);
+    background: var(--brand-soft);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+  }
+
+  .error-msg {
+    display: none;
+    margin: 0;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--danger);
+  }
+
+  .auth-submit {
+    inline-size: 100%;
+  }
+
+  .auth-switch {
+    margin-block-start: 1.25rem;
+    text-align: center;
+    color: var(--text-muted);
+  }
+
+  .auth-switch a {
+    font-weight: 700;
+    color: var(--brand-strong);
+  }
+
+  .auth-status {
+    margin-block-start: 1.25rem;
+    padding: 0.75rem 1rem;
+    font-weight: 600;
+    text-align: center;
+    border-radius: var(--radius-sm);
+  }
+
+  .auth-status:empty {
+    display: none;
+  }
+
+  .auth-status--error {
+    color: var(--danger);
+    background: var(--danger-soft);
+  }
+</style>

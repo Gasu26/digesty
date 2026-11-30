@@ -1,0 +1,25 @@
+---
+import * as Icons from '@lucide/astro';
+import type { HTMLAttributes } from 'astro/types';
+
+export interface Props extends HTMLAttributes<'svg'> {
+  /**
+   * Lucide icon name in PascalCase, e.g. "Sun", "ShoppingCart", "Menu".
+   * See https://lucide.dev/icons/ for the full list.
+   */
+  name: string;
+  size?: number;
+  strokeWidth?: number;
+}
+
+const { name, size = 20, strokeWidth = 2, class: className, ...rest } = Astro.props;
+const IconComponent = (Icons as Record<string, any>)[name];
+---
+
+{
+  IconComponent ? (
+    <IconComponent size={size} stroke-width={strokeWidth} class={className} {...rest} />
+  ) : (
+    <span class="inline-block" aria-hidden="true" style={`inline-size:${size}px;block-size:${size}px;`} />
+  )
+}

@@ -1,0 +1,15 @@
+---
+import { cn } from './_utils';
+
+export interface Props extends astroHTML.JSX.LabelHTMLAttributes {}
+
+const { class: className, ...rest } = Astro.props;
+const classes = cn(
+  'text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70',
+  className,
+);
+---
+
+<label class={classes} {...rest}>
+  <slot />
+</label>

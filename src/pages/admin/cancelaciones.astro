@@ -1,0 +1,179 @@
+---
+import DashboardLayout from '../../components/demo/DashboardLayout.astro';
+import { cancellationRules } from '../../data/demo';
+---
+
+<DashboardLayout title="Cancelaciones — Admin">
+  <div class="dashboard-page-header">
+    <h1>Política de cancelaciones</h1>
+    <p>Reglas de revisión de cancelaciones.</p>
+  </div>
+
+  <section class="dashboard-section" aria-labelledby="rules-heading">
+    <h2 id="rules-heading" class="dashboard-section-title">Reglas de cancelación</h2>
+    <div class="rules-list">
+      {
+        cancellationRules.map((item, index) => (
+          <article class="dashboard-card rule-card">
+            <h3>
+              <span class="rule-number" aria-hidden="true">{index + 1}</span>
+              {item.state}
+            </h3>
+            <p>{item.rule}</p>
+          </article>
+        ))
+      }
+    </div>
+  </section>
+
+  <section class="dashboard-section" aria-labelledby="request-heading">
+    <h2 id="request-heading" class="dashboard-section-title">Solicitud de revisión</h2>
+    <div class="dashboard-card">
+      <form class="cancel-form" id="cancel-request-form">
+        <p class="dashboard-hint">Este formulario es solo visual: no guarda nada.</p>
+
+        <label for="cancel-order-id">ID del pedido</label>
+        <input
+          id="cancel-order-id"
+          name="orderId"
+          type="text"
+          placeholder="Ej. PED-1024"
+          required
+        />
+
+        <label for="cancel-reason">Motivo de la solicitud</label>
+        <textarea
+          id="cancel-reason"
+          name="reason"
+          rows="4"
+          placeholder="Describe el motivo de la cancelación..."
+          required
+        />
+
+        <label class="checkbox-label">
+          <input type="checkbox" name="clientConfirmed" required />
+          Confirmo que revisé las reglas de cancelación
+        </label>
+
+        <button type="submit" class="button" disabled>Registrar solicitud</button>
+
+        <p class="form-feedback" role="status" aria-live="polite" hidden>
+          Solicitud registrada: aún no se guarda información.
+        </p>
+      </form>
+    </div>
+  </section>
+<script>
+  import { requireAdmin } from '../../scripts/session';
+  requireAdmin('/login', '/admin/cancelaciones');
+</script>
+</DashboardLayout>
+
+<script>
+  document.querySelectorAll('#cancel-request-form').forEach((form) => {
+    const submitBtn = form.querySelector<HTMLButtonElement>('button[type="submit"]');
+    if (submitBtn) submitBtn.disabled = false;
+
+    const feedback = form.querySelector('.form-feedback');
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      if (feedback) feedback.removeAttribute('hidden');
+      form.reset();
+    });
+  });
+</script>
+
+<style>
+  .rules-list {
+    display: grid;
+    gap: 1rem;
+  }
+
+  .rule-card h3 {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 1.1rem;
+    margin-block: 0 0.5rem;
+    color: var(--brand-strong);
+  }
+
+  .rule-number {
+    display: grid;
+    place-items: center;
+    inline-size: 1.75rem;
+    block-size: 1.75rem;
+    border-radius: 999px;
+    background: var(--brand);
+    color: var(--on-brand);
+    font-size: 0.9rem;
+    font-weight: 700;
+  }
+
+  .rule-card p {
+    margin: 0;
+    color: var(--text-muted);
+  }
+
+  .cancel-form {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    max-inline-size: 32rem;
+  }
+
+  .cancel-form label {
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .cancel-form input[type='text'],
+  .cancel-form textarea {
+    padding: 0.65rem 0.85rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--text);
+    font: inherit;
+  }
+
+  .cancel-form input:focus-visible,
+  .cancel-form textarea:focus-visible {
+    outline: 3px solid var(--ring);
+    outline-offset: 2px;
+  }
+
+  .checkbox-label {
+    display: inline-flex;
+    align-items: flex-start;
+    gap: 0.5rem;
+    font-weight: 500;
+    cursor: pointer;
+  }
+
+  .checkbox-label input {
+    margin-block-start: 0.2rem;
+    inline-size: 1.1rem;
+    block-size: 1.1rem;
+    accent-color: var(--brand);
+  }
+
+  .form-feedback {
+    margin: 0;
+    padding: 0.75rem 1rem;
+    border-radius: var(--radius-sm);
+    background: var(--accent-soft);
+    color: var(--accent-foreground);
+    font-weight: 600;
+  }
+
+  .form-feedback[hidden] {
+    display: none;
+  }
+
+  .dashboard-hint {
+    color: var(--text-muted);
+    font-size: 0.95rem;
+    margin: 0;
+  }
+</style>

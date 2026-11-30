@@ -1,0 +1,360 @@
+---
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro:assets';
+import { site } from '../config/site';
+import { investors } from '../data/investors';
+import mariajoseImg from '../assets/images/team/mariajose.jpg';
+import calebImg from '../assets/images/team/caleb.jpg';
+import rodrigoImg from '../assets/images/team/rodrigo.jpg';
+import andreaImg from '../assets/images/team/andrea.jpg';
+import { SectionHeader, Card, CardContent } from './ui';
+import { Heart, Leaf, BadgePercent, Thermometer, ShieldCheck } from '@lucide/astro';
+
+interface Props {
+  part: 'how-it-works' | 'about';
+  headless?: boolean;
+}
+
+const { part, headless = false } = Astro.props;
+
+const values = [
+  {
+    title: 'Pensado para tu digestión',
+    text: 'Recetas sin irritantes, con cocciones suaves y porciones equilibradas para el día a día universitario.',
+    icon: 'Heart',
+  },
+  {
+    title: 'Ingredientes frescos',
+    text: 'Preparamos los almuerzos con productos locales y priorizamos preparaciones ligeras.',
+    icon: 'Leaf',
+  },
+  {
+    title: 'Precio estudiante',
+    text: 'Comer bien no debería ser un lujo. Mantenemos planes accesibles para tu presupuesto.',
+    icon: 'BadgePercent',
+  },
+];
+
+const steps = [
+  { title: 'Diagnóstico', text: 'Formulario digital de síntomas y hábitos.' },
+  { title: 'Plan', text: 'Elija su plan: Diario, semanal o mensual (16 almuerzos).' },
+  { title: 'Entrega', text: 'Programada y puntual, en un punto de encuentro en la universidad.' },
+];
+
+const teamPhotos: Record<string, ImageMetadata> = {
+  Mariajose: mariajoseImg,
+  Caleb: calebImg,
+  Rodrigo: rodrigoImg,
+  Andrea: andreaImg,
+};
+---
+
+{part === 'how-it-works' && (
+<section id="como-funciona" tabindex="-1" class="section section--alt">
+  <div class="container">
+    {!headless && (
+      <SectionHeader
+        eyebrow="Cómo funciona"
+        title="Tu almuerzo en tres pasos"
+        align="center"
+        class="mx-auto text-center"
+      />
+    )}
+
+    <ol class="steps" role="list">
+      {steps.map((step, index) => (
+        <li class="step-card">
+          <span class="step-number" aria-hidden="true">{index + 1}</span>
+          <h3>{step.title}</h3>
+          <p>{step.text}</p>
+        </li>
+      ))}
+    </ol>
+
+    <div class="nutri-thermal">
+      <Thermometer size={24} aria-hidden="true" />
+      <p>
+        <strong>Tecnología diferencial:</strong> Empaque Nutri-Thermic que conserva la comida
+        perfectamente fresca y adaptada a sus síntomas.
+      </p>
+    </div>
+  </div>
+</section>
+)}
+
+{part === 'about' && (
+<section id="nosotros" tabindex="-1" class="section">
+  <div class="container">
+    {!headless && (
+      <SectionHeader
+        eyebrow="Sobre nosotros"
+        title="Salud digital para tu bienestar digestivo"
+        description={`${site.name} es una startup de salud digital que busca mejorar el bienestar digestivo en jóvenes universitarios. Nuestro primer paso es ofrecer almuerzos saludables y personalizados en Arequipa, Perú.`}
+        align="center"
+        class="mx-auto text-center"
+      />
+    )}
+
+    <ul class="values" role="list">
+      {values.map((value) => (
+        <li>
+          <Card class="value-card h-full">
+            <CardContent class="value-content">
+              <span class="value-icon" aria-hidden="true">
+                {value.icon === 'Heart' && <Heart size={24} />}
+                {value.icon === 'Leaf' && <Leaf size={24} />}
+                {value.icon === 'BadgePercent' && <BadgePercent size={24} />}
+              </span>
+              <h3>{value.title}</h3>
+              <p>{value.text}</p>
+            </CardContent>
+          </Card>
+        </li>
+      ))}
+    </ul>
+
+    <aside class="health-callout" aria-labelledby="health-callout-title">
+      <ShieldCheck size={28} aria-hidden="true" />
+      <div>
+        <h3 id="health-callout-title">Propuesta Digesty</h3>
+        <p class="health-claim">0% irritantes, gastro-protector, 90% alivio síntomas.</p>
+        <p class="health-disclaimer">
+          {site.name} no diagnostica ni reemplaza la orientación de un médico o nutricionista.
+        </p>
+      </div>
+    </aside>
+
+    <section class="team-block" aria-labelledby="team-title">
+      <SectionHeader
+        eyebrow="Equipo"
+        title="Equipo fundador"
+        description={investors.team.description}
+        align="center"
+        class="mx-auto text-center"
+      />
+      <ul class="team-list" role="list">
+        {investors.team.members.map((member) => (
+          <li>
+            <Card class="team-card">
+              <CardContent class="team-card-content">
+                <Image
+                  src={teamPhotos[member.name]}
+                  alt={`Foto de ${member.name}, ${member.role} de Digesty`}
+                  width={96}
+                  height={96}
+                  class="team-photo"
+                />
+                <div class="member-info">
+                  <span class="member-name">{member.name}</span>
+                  <span class="member-role">{member.role}</span>
+                  <span class="member-responsibilities">{member.responsibilities}</span>
+                </div>
+              </CardContent>
+            </Card>
+          </li>
+        ))}
+      </ul>
+    </section>
+  </div>
+</section>
+)}
+
+<style>
+  .values,
+  .steps {
+    display: grid;
+    gap: 1.5rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .value-card {
+    block-size: 100%;
+  }
+
+  .value-content {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .value-content :global(h3) {
+    margin: 0;
+    font-size: 1.15rem;
+  }
+
+  .value-content p {
+    margin: 0;
+    color: var(--text-muted);
+  }
+
+  .value-icon {
+    display: grid;
+    place-items: center;
+    inline-size: 3rem;
+    aspect-ratio: 1;
+    color: var(--brand);
+    background: var(--brand-soft);
+    border-radius: 50%;
+  }
+
+  .steps {
+    counter-reset: step;
+    margin-block-start: 2.5rem;
+  }
+
+  .step-card {
+    counter-increment: step;
+    position: relative;
+    padding: 1.75rem;
+    padding-block-start: 4.5rem;
+    background: var(--surface);
+    border-radius: var(--radius);
+    border: 1px solid var(--border-subtle);
+    box-shadow: var(--shadow);
+  }
+
+  .step-card::before {
+    content: counter(step);
+    position: absolute;
+    inset-block-start: 1.5rem;
+    inset-inline-start: 1.75rem;
+    display: grid;
+    place-items: center;
+    inline-size: 2.25rem;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--brand);
+    color: var(--on-brand);
+    font-weight: 700;
+  }
+
+  .step-card h3 {
+    margin: 0 0 0.5rem;
+    font-size: 1.2rem;
+  }
+
+  .step-card p {
+    margin: 0;
+    color: var(--text-muted);
+  }
+
+  .nutri-thermal {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    max-inline-size: 55rem;
+    margin-block: 2.5rem auto;
+    margin-inline: auto;
+    padding: 1.25rem 1.5rem;
+    font-size: 1rem;
+    color: var(--text);
+    background: var(--surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+  }
+
+  .nutri-thermal p {
+    margin: 0;
+  }
+
+  .health-callout {
+    display: flex;
+    gap: 1rem;
+    align-items: flex-start;
+    max-inline-size: 55rem;
+    margin-block: 2.5rem;
+    margin-inline: auto;
+    padding: 1.5rem;
+    color: var(--text);
+    background: var(--accent-soft);
+    border: 1px solid var(--accent);
+    border-radius: var(--radius);
+  }
+
+  .health-callout h3 {
+    margin-block: 0 0.5rem;
+    color: var(--accent-foreground);
+  }
+
+  .health-claim {
+    margin: 0;
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--brand-strong);
+  }
+
+  .health-disclaimer {
+    margin: 0.5rem 0 0;
+    font-size: 0.9rem;
+    color: var(--text-muted);
+  }
+
+  .team-block {
+    margin-block-start: 3rem;
+  }
+
+  .team-list {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    gap: 1rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+    margin-block-start: 2rem;
+  }
+
+  .team-card {
+    block-size: 100%;
+  }
+
+  .team-card-content {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .team-photo {
+    inline-size: 4rem;
+    block-size: 4rem;
+    border-radius: 50%;
+    object-fit: cover;
+    flex: none;
+  }
+
+  .member-info {
+    display: grid;
+    gap: 0.15rem;
+  }
+
+  .member-name {
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .member-role {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--brand-strong);
+  }
+
+  .member-responsibilities {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .value-card,
+    .step-card {
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .value-card:hover,
+    .step-card:hover {
+      transform: translateY(-0.25rem);
+      box-shadow: var(--shadow-lg);
+    }
+  }
+</style>

@@ -1,0 +1,12 @@
+---
+import { cn } from './_utils';
+
+export interface Props extends astroHTML.JSX.HTMLAttributes {}
+
+const { class: className, ...rest } = Astro.props;
+const classes = cn('flex flex-col space-y-1.5 p-6', className);
+---
+
+<div class={classes} data-card-header {...rest}>
+  <slot />
+</div>

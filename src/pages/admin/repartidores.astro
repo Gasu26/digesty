@@ -1,0 +1,169 @@
+---
+import DashboardLayout from '../../components/demo/DashboardLayout.astro';
+import Icon from '../../components/ui/Icon.astro';
+import { adminCouriers } from '../../data/demo';
+
+const vehicleIcon: Record<string, string> = {
+  Moto: 'Bike',
+  Auto: 'Car',
+};
+---
+
+<DashboardLayout title="Repartidores — Admin">
+  <div class="dashboard-page-header">
+    <h1>Repartidores</h1>
+    <p>Equipo de reparto, zonas asignadas y estado de actividad.</p>
+  </div>
+
+  <section class="dashboard-section" aria-labelledby="summary-heading">
+    <h2 id="summary-heading" class="dashboard-section-title">Resumen</h2>
+    <div class="dashboard-grid">
+      <div class="dashboard-card dashboard-kpi">
+        <span class="dashboard-kpi-value">{adminCouriers.length}</span>
+        <span class="dashboard-kpi-name">Repartidores</span>
+      </div>
+      <div class="dashboard-card dashboard-kpi">
+        <span class="dashboard-kpi-value">
+          {adminCouriers.filter((c) => c.active).length}
+        </span>
+        <span class="dashboard-kpi-name">Activos</span>
+      </div>
+      <div class="dashboard-card dashboard-kpi">
+        <span class="dashboard-kpi-value">
+          {adminCouriers.reduce((sum, c) => sum + c.deliveries, 0)}
+        </span>
+        <span class="dashboard-kpi-name">Entregas del día</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="dashboard-section" aria-labelledby="couriers-heading">
+    <h2 id="couriers-heading" class="dashboard-section-title">Equipo de reparto</h2>
+    <ul class="courier-list">
+      {
+        adminCouriers.map((courier) => (
+          <li class="dashboard-card courier-card">
+            <div class="courier-header">
+              <div class="courier-identity">
+                <span class="courier-avatar" aria-hidden="true">
+                  <Icon name="User" size={20} />
+                </span>
+                <div>
+                  <h3>{courier.name}</h3>
+                  <p class="courier-id">{courier.id}</p>
+                </div>
+              </div>
+              <span
+                class:list={[
+                  'status-pill',
+                  courier.active ? 'status-pill--confirmed' : 'status-pill--failed',
+                ]}
+              >
+                {courier.active ? 'Activo' : 'Inactivo'}
+              </span>
+            </div>
+
+            <dl class="courier-details">
+              <dt>Teléfono</dt>
+              <dd>{courier.phone}</dd>
+              <dt>Vehículo</dt>
+              <dd>
+                <Icon name={vehicleIcon[courier.vehicle] ?? 'Truck'} size={14} />
+                {courier.vehicle}
+              </dd>
+              <dt>Zonas</dt>
+              <dd>{courier.zones.join(', ')}</dd>
+              <dt>Entregas hoy</dt>
+              <dd>{courier.deliveries}</dd>
+            </dl>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+<script>
+  import { requireAdmin } from '../../scripts/session';
+  requireAdmin('/login', '/admin/repartidores');
+</script>
+</DashboardLayout>
+
+<style>
+  .dashboard-page-header {
+    margin-block-end: 1.5rem;
+  }
+
+  .dashboard-page-header h1 {
+    margin-block-end: 0.25rem;
+  }
+
+  .dashboard-page-header p {
+    color: var(--text-muted);
+    margin: 0;
+  }
+
+  .courier-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 1rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  }
+
+  .courier-card h3 {
+    margin: 0;
+    font-size: 1.1rem;
+    color: var(--brand-strong);
+  }
+
+  .courier-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-block-end: 1rem;
+  }
+
+  .courier-identity {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .courier-avatar {
+    display: grid;
+    place-items: center;
+    inline-size: 2.5rem;
+    block-size: 2.5rem;
+    border-radius: 999px;
+    background: var(--brand-soft);
+    color: var(--brand-strong);
+  }
+
+  .courier-id {
+    margin: 0.15rem 0 0;
+    color: var(--text-muted);
+    font-size: 0.85rem;
+  }
+
+  .courier-details {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0.5rem 1rem;
+    margin: 0;
+    font-size: 0.95rem;
+  }
+
+  .courier-details dt {
+    color: var(--text-muted);
+    font-weight: 600;
+  }
+
+  .courier-details dd {
+    margin: 0;
+    color: var(--text);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+  }
+</style>

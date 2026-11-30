@@ -1,0 +1,61 @@
+---
+import Base from '../layouts/Base.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import LegalPage from '../components/LegalPage.astro';
+import { site } from '../config/site';
+
+const title = 'Términos de uso';
+const base = import.meta.env.BASE_URL;
+---
+
+<Base title={title}>
+  <Header />
+  <main id="contenido">
+    <div class="container">
+      <LegalPage title={title}>
+        <p>
+          Este documento es un <strong>borrador académico</strong> con fines ilustrativos para el
+          proyecto universitario Digesty. No constituye un contrato legal vinculante ni un término
+          de servicio real.
+        </p>
+
+        <h2>1. Naturaleza del servicio</h2>
+        <p>
+          Digesty es una propuesta de startup de salud digital orientada a ofrecer almuerzos
+          saludables personalizados para personas con problemas digestivos, restricciones
+          alimentarias y poco tiempo para cocinar. El lanzamiento inicial está planificado en
+          Arequipa, Perú.
+        </p>
+
+        <h2>2. Uso del sitio</h2>
+        <p>
+          Al usar el sitio web de Digesty aceptas estos términos. Cualquier dato ingresado en una
+          versión futura se regirá por una política de privacidad actualizada y por la normativa
+          peruana, en especial la Ley N.º 29733, Ley de Protección de Datos Personales.
+        </p>
+
+        <h2>3. Pedidos y pagos</h2>
+        <p>
+          Los precios publicados corresponden a los planes vigentes y están sujetos a confirmación
+          en el momento de la compra. Los pedidos se procesan una vez confirmado el pago según el
+          método elegido.
+        </p>
+
+        <h2>4. Limitación de responsabilidad</h2>
+        <p>
+          Digesty no proporciona asesoría médica, diagnósticos ni tratamientos. Las recomendaciones
+          nutricionales deberán ser revisadas y validadas por un profesional de la salud.
+        </p>
+
+        <h2>5. Cambios a estos términos</h2>
+        <p>
+          Estos términos pueden modificarse a medida que el proyecto evolucione. Para consultas,
+          escríbenos a <a href={`mailto:${site.contact.email}`}>{site.contact.email}</a> o por
+          Instagram.
+        </p>
+      </LegalPage>
+    </div>
+  </main>
+  <Footer />
+</Base>

@@ -1,0 +1,116 @@
+---
+import DashboardLayout from '../../components/demo/DashboardLayout.astro';
+import Icon from '../../components/ui/Icon.astro';
+import { coverageZones } from '../../data/demo';
+import DemandByZoneChart from '../../components/demo/DemandByZoneChart.astro';
+import { demandByZoneData } from '../../data/demo';
+---
+
+<DashboardLayout title="Zonas de cobertura — Admin">
+  <div class="dashboard-page-header">
+    <h1>Zonas de cobertura</h1>
+    <p>Distritos de entregas en Arequipa y costos de delivery por confirmar.</p>
+  </div>
+
+  <section class="dashboard-section" aria-labelledby="summary-heading">
+    <h2 id="summary-heading" class="dashboard-section-title">Resumen</h2>
+    <div class="dashboard-grid">
+      <div class="dashboard-card dashboard-kpi">
+        <span class="dashboard-kpi-value">
+          {coverageZones.filter((z) => z.active).length}
+        </span>
+        <span class="dashboard-kpi-name">Zonas activas</span>
+      </div>
+      <div class="dashboard-card dashboard-kpi">
+        <span class="dashboard-kpi-value">
+          {coverageZones.reduce((sum, z) => sum + z.orders, 0)}
+        </span>
+        <span class="dashboard-kpi-name">Pedidos del mes</span>
+      </div>
+      <div class="dashboard-card dashboard-kpi">
+        <span class="dashboard-kpi-value">por confirmar</span>
+        <span class="dashboard-kpi-name">Costo de delivery</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="dashboard-section" aria-labelledby="zones-heading">
+    <h2 id="zones-heading" class="dashboard-section-title">Zonas</h2>
+    <div
+      class="dashboard-table-wrapper"
+      tabindex="0"
+      role="region"
+      aria-labelledby="zones-caption"
+    >
+      <table class="dashboard-table">
+        <caption id="zones-caption">Zonas de cobertura activas</caption>
+        <thead>
+          <tr>
+            <th scope="col">Zona</th>
+            <th scope="col">Costo de delivery</th>
+            <th scope="col">Estado</th>
+            <th scope="col">Pedidos del mes</th>
+          </tr>
+        </thead>
+        <tbody>
+          {
+            coverageZones.map((zone) => (
+              <tr>
+                <td data-label="Zona">
+                  <span class="zone-cell">
+                    <Icon name="MapPin" size={16} />
+                    {zone.name}
+                  </span>
+                </td>
+                <td data-label="Costo de delivery">{zone.deliveryCost}</td>
+                <td data-label="Estado">
+                  <span
+                    class:list={[
+                      'status-pill',
+                      zone.active ? 'status-pill--confirmed' : 'status-pill--failed',
+                    ]}
+                  >
+                    {zone.active ? 'Activa' : 'Inactiva'}
+                  </span>
+                </td>
+                <td data-label="Pedidos del mes">{zone.orders}</td>
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="dashboard-section" aria-labelledby="demand-heading">
+    <div class="dashboard-card">
+      <h2 id="demand-heading" class="dashboard-section-title">Demanda por plato y zona</h2>
+      <DemandByZoneChart data={demandByZoneData} id="zones-demand" />
+    </div>
+  </section>
+<script>
+  import { requireAdmin } from '../../scripts/session';
+  requireAdmin('/login', '/admin/zonas');
+</script>
+</DashboardLayout>
+
+<style>
+  .dashboard-page-header {
+    margin-block-end: 1.5rem;
+  }
+
+  .dashboard-page-header h1 {
+    margin-block-end: 0.25rem;
+  }
+
+  .dashboard-page-header p {
+    color: var(--text-muted);
+    margin: 0;
+  }
+
+  .zone-cell {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+  }
+</style>

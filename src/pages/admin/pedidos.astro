@@ -1,0 +1,105 @@
+---
+import DashboardLayout from '../../components/demo/DashboardLayout.astro';
+---
+
+<DashboardLayout title="Pedidos">
+  <div class="dashboard-page-header">
+    <h1>Pedidos</h1>
+    <p>Gestiona los pedidos y sus estados.</p>
+  </div>
+
+  <section class="dashboard-section" aria-labelledby="orders-heading">
+    <div class="dashboard-table-wrapper" role="region" aria-labelledby="orders-heading" tabindex="0">
+      <table class="dashboard-table">
+        <thead>
+          <tr>
+            <th scope="col">Número</th>
+            <th scope="col">Fecha</th>
+            <th scope="col">Cliente</th>
+            <th scope="col">Entrega</th>
+            <th scope="col">Pago</th>
+            <th scope="col">Estado</th>
+            <th scope="col" class="numeric">Total</th>
+          </tr>
+        </thead>
+        <tbody data-admin-orders>
+          <tr><td colspan="7">Cargando…</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</DashboardLayout>
+
+<script>
+  import { requireAdmin } from '../../scripts/session';
+  import { getAllOrders, refreshOrderStatus, updateOrderStatus, orderSteps } from '../../lib/db';
+
+  function formatMoney(cents: number): string {
+    return `S/ ${(cents / 100).toFixed(2)}`;
+  }
+
+  async function render() {
+    await requireAdmin('/login', '/admin/pedidos');
+    const orders = await getAllOrders();
+    const refreshed = await Promise.all(orders.map(refreshOrderStatus));
+    refreshed.sort((a, b) => b.createdAt - a.createdAt);
+
+    const tbody = document.querySelector<HTMLElement>('[data-admin-orders]');
+    if (!tbody) return;
+
+    tbody.innerHTML = refreshed
+      .map(
+        (order) => `
+          <tr data-order-id="${order.id}">
+            <td>${order.orderNumber}</td>
+            <td>${new Date(order.createdAt).toLocaleDateString('es-PE')}</td>
+            <td>${order.guestContact ? order.guestContact.name : 'Registrado'}</td>
+            <td>${order.deliveryPoint}</td>
+            <td>${order.paymentMethod}</td>
+            <td>
+              <select class="status-select" data-order-status="${order.id}" aria-label="Estado del pedido">
+                ${orderSteps
+                  .map(
+                    (step) =>
+                      `<option value="${step}" ${step === order.status ? 'selected' : ''}>${step}</option>`,
+                  )
+                  .join('')}
+              </select>
+            </td>
+            <td class="numeric">${formatMoney(order.totalCents)}</td>
+          </tr>
+        `,
+      )
+      .join('');
+
+    tbody.querySelectorAll<HTMLSelectElement>('[data-order-status]').forEach((select) => {
+      select.addEventListener('change', async () => {
+        const id = select.getAttribute('data-order-status');
+        if (!id) return;
+        await updateOrderStatus(id, select.value);
+      });
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', render);
+  } else {
+    render();
+  }
+</script>
+
+<style>
+  .numeric {
+    text-align: right;
+  }
+
+  .status-select {
+    font: inherit;
+    font-size: 0.9rem;
+    color: var(--text);
+    background: var(--bg);
+    padding: 0.35rem 0.6rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+  }
+</style>

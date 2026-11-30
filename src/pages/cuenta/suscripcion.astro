@@ -1,0 +1,228 @@
+---
+import DashboardLayout from '../../components/demo/DashboardLayout.astro';
+import Icon from '../../components/ui/Icon.astro';
+import { formatSoles } from '../../config/site';
+import { studentProfile, subscriptionPayments } from '../../data/demo';
+
+const formatMoney = (amount: number) => formatSoles(amount);
+---
+
+<DashboardLayout title="Suscripción — Cliente">
+  <div class="dashboard-page-header">
+    <h1>Mi suscripción</h1>
+    <p>Detalle de tu plan, pagos y opciones de renovación.</p>
+  </div>
+
+  <section class="dashboard-section" aria-labelledby="plan-heading">
+    <h2 id="plan-heading" class="dashboard-section-title">Plan actual</h2>
+    <div class="dashboard-card plan-card">
+      <p class="plan-name">{studentProfile.plan.name}</p>
+      <p class="plan-price">
+        {formatMoney(studentProfile.plan.price)}
+        <span>/ {studentProfile.plan.meals} almuerzos</span>
+      </p>
+      <label for="plan-progress" class="plan-progress-label">
+        Almuerzos usados: {studentProfile.plan.used} de {studentProfile.plan.meals}
+      </label>
+      <progress
+        id="plan-progress"
+        value={studentProfile.plan.used}
+        max={studentProfile.plan.meals}
+      >
+        {studentProfile.plan.used} de {studentProfile.plan.meals}
+      </progress>
+      <p class="renewal">Renovación: {studentProfile.plan.renewal}</p>
+    </div>
+  </section>
+
+  <section class="dashboard-section" aria-labelledby="payments-heading">
+    <h2 id="payments-heading" class="dashboard-section-title">Historial de pagos</h2>
+    <div
+      class="dashboard-table-wrapper"
+      tabindex="0"
+      role="region"
+      aria-labelledby="payments-caption"
+    >
+      <table class="dashboard-table">
+        <caption id="payments-caption">Pagos de tu suscripción</caption>
+        <thead>
+          <tr>
+            <th scope="col">Fecha</th>
+            <th scope="col">Monto</th>
+            <th scope="col">Método</th>
+            <th scope="col">Estado</th>
+          </tr>
+        </thead>
+        <tbody>
+          {
+            subscriptionPayments.map((payment) => (
+              <tr>
+                <td data-label="Fecha">{payment.date}</td>
+                <td data-label="Monto">{formatMoney(payment.amount)}</td>
+                <td data-label="Método">{payment.method}</td>
+                <td data-label="Estado">
+                  <span
+                    class:list={[
+                      'status-pill',
+                      payment.status === 'confirmado'
+                        ? 'status-pill--confirmed'
+                        : 'status-pill--failed',
+                    ]}
+                  >
+                    {payment.status}
+                  </span>
+                </td>
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="dashboard-section" aria-labelledby="actions-heading">
+    <h2 id="actions-heading" class="dashboard-section-title">Acciones</h2>
+    <div class="dashboard-card action-card">
+      <p class="dashboard-hint">
+        <Icon name="CircleExclamationPoint" size={18} />
+        Estas acciones son solo visualización: aún no se guarda ningún cambio.
+      </p>
+      <div class="action-buttons">
+        <form data-subscription-action data-action="renovar">
+          <input type="hidden" name="intent" value="renew" />
+          <button type="submit" class="button button--primary" disabled>Renovar suscripción</button>
+        </form>
+        <form data-subscription-action data-action="cancelar">
+          <input type="hidden" name="intent" value="cancel" />
+          <button type="submit" class="button button--danger" disabled>Cancelar suscripción</button>
+        </form>
+      </div>
+      <p class="form-feedback" role="status" aria-live="polite" hidden>
+        Acción registrada.
+      </p>
+    </div>
+  </section>
+<script>
+  import { requireAuth } from '../../scripts/session';
+  requireAuth('/login', '/cuenta/suscripcion');
+</script>
+</DashboardLayout>
+
+<script>
+  document.querySelectorAll('[data-subscription-action]').forEach((form) => {
+    const submitBtn = form.querySelector<HTMLButtonElement>('button[type="submit"]');
+    if (submitBtn) submitBtn.disabled = false;
+
+    const wrapper = form.closest('.action-card');
+    const feedback = wrapper?.querySelector('.form-feedback');
+
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      if (feedback) feedback.removeAttribute('hidden');
+    });
+  });
+</script>
+
+<style>
+  .dashboard-page-header {
+    margin-block-end: 1.5rem;
+  }
+
+  .dashboard-page-header h1 {
+    margin-block-end: 0.25rem;
+  }
+
+  .dashboard-page-header p {
+    color: var(--text-muted);
+    margin: 0;
+  }
+
+  .plan-card {
+    max-inline-size: 32rem;
+  }
+
+  .plan-name {
+    font-size: 1.15rem;
+    font-weight: 700;
+    margin: 0;
+  }
+
+  .plan-price {
+    font-family: var(--font-display);
+    font-size: 1.75rem;
+    font-weight: 800;
+    color: var(--brand-strong);
+    margin-block: 0.25rem 1rem;
+  }
+
+  .plan-price span {
+    font-size: 1rem;
+    font-weight: 500;
+    color: var(--text-muted);
+  }
+
+  .plan-progress-label {
+    display: block;
+    margin-block-end: 0.35rem;
+    font-weight: 600;
+  }
+
+  .plan-card progress {
+    inline-size: 100%;
+    block-size: 1rem;
+    accent-color: var(--brand);
+  }
+
+  .renewal {
+    margin-block-start: 0.75rem;
+    color: var(--text-muted);
+  }
+
+  .dashboard-hint {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.5rem;
+    margin: 0 0 1rem;
+    color: var(--text-muted);
+  }
+
+  .action-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+
+  .action-buttons button {
+    padding: 0.65rem 1rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--text);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .button--primary:hover {
+    background: var(--brand-soft);
+  }
+
+  .button--danger:hover {
+    background: var(--danger-soft);
+    border-color: var(--danger);
+    color: var(--danger);
+  }
+
+  .form-feedback {
+    margin: 1rem 0 0;
+    padding: 0.75rem 1rem;
+    border-radius: var(--radius-sm);
+    background: var(--accent-soft);
+    color: var(--accent-foreground);
+    font-weight: 600;
+  }
+
+  .form-feedback[hidden] {
+    display: none;
+  }
+</style>

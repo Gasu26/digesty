@@ -1,0 +1,109 @@
+---
+import { faqItems } from '../data/faq';
+import { SectionHeader } from './ui';
+import { ChevronDown } from '@lucide/astro';
+
+interface Props {
+  headless?: boolean;
+}
+
+const { headless = false } = Astro.props;
+---
+
+<section id="preguntas" tabindex="-1" class="section section--alt" aria-labelledby="faq-heading">
+  <div class="container">
+    {!headless && (
+      <SectionHeader
+        eyebrow="Preguntas frecuentes"
+        title="Resolvemos tus dudas"
+        align="center"
+        class="mx-auto text-center"
+      />
+    )}
+
+    <div class="faq-list">
+      {faqItems.map((item) => (
+        <details class="faq-item" id={item.id}>
+          <summary>
+            {item.question}
+            <span class="faq-chevron" aria-hidden="true">
+              <ChevronDown size={20} />
+            </span>
+          </summary>
+          <div class="faq-answer">
+            <p>{item.answer}</p>
+          </div>
+        </details>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .faq-list {
+    display: grid;
+    gap: 0.75rem;
+    max-inline-size: 55rem;
+    margin-inline: auto;
+  }
+
+  .faq-item {
+    background: var(--surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+  }
+
+  .faq-item summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 1.25rem 1.5rem;
+    font-weight: 600;
+    cursor: pointer;
+    list-style: none;
+  }
+
+  .faq-item summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .faq-chevron {
+    display: inline-flex;
+    flex-shrink: 0;
+    color: var(--text-muted);
+    transition: transform 0.2s ease;
+  }
+
+  .faq-item[open] > summary .faq-chevron {
+    transform: rotate(180deg);
+  }
+
+  .faq-answer {
+    padding: 0 1.5rem 1.25rem;
+    color: var(--text-muted);
+  }
+
+  .faq-answer p {
+    margin: 0;
+  }
+
+  .faq-item::details-content {
+    interpolate-size: allow-keywords;
+    overflow: clip;
+    contain: layout;
+  }
+
+  .faq-item:not([open])::details-content {
+    block-size: 0;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .faq-item::details-content {
+      transition: block-size 0.25s ease, content-visibility 0.25s ease;
+      transition-behavior: allow-discrete;
+    }
+  }
+</style>

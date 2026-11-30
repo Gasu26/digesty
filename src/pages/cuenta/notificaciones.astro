@@ -1,0 +1,131 @@
+---
+import DashboardLayout from '../../components/demo/DashboardLayout.astro';
+import Icon from '../../components/ui/Icon.astro';
+import { notificationList } from '../../data/demo';
+---
+
+<DashboardLayout title="Notificaciones — Cliente">
+  <div class="dashboard-page-header">
+    <h1>Notificaciones</h1>
+    <p>Centro de notificaciones de la app.</p>
+  </div>
+
+  <section class="dashboard-section" aria-labelledby="notifications-heading">
+    <h2 id="notifications-heading" class="dashboard-section-title">Todas las notificaciones</h2>
+    <ul class="notification-list" role="list">
+      {
+        notificationList.map((notification) => (
+          <li class:list={['notification-item', { 'is-read': notification.read }]}>
+            <div class="notification-status" aria-hidden="true">
+              {notification.read ? (
+                <Icon name="Circle" size={12} />
+              ) : (
+                <Icon name="CircleDot" size={12} />
+              )}
+            </div>
+            <div class="notification-body">
+              <div class="notification-meta">
+                <span class="notification-category">{notification.category}</span>
+                <time class="notification-date">{notification.date}</time>
+              </div>
+              <h3>{notification.title}</h3>
+              <p>{notification.body}</p>
+            </div>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+<script>
+  import { requireAuth } from '../../scripts/session';
+  requireAuth('/login', '/cuenta/notificaciones');
+</script>
+</DashboardLayout>
+
+<style>
+  .dashboard-page-header {
+    margin-block-end: 1.5rem;
+  }
+
+  .dashboard-page-header h1 {
+    margin-block-end: 0.25rem;
+  }
+
+  .dashboard-page-header p {
+    color: var(--text-muted);
+    margin: 0;
+  }
+
+  .notification-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .notification-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    padding: 1rem;
+    border-radius: var(--radius);
+    background: var(--surface);
+    border: 1px solid var(--border-subtle);
+  }
+
+  .notification-item.is-read {
+    background: var(--surface-alt);
+  }
+
+  .notification-status {
+    display: grid;
+    place-items: center;
+    inline-size: 1.25rem;
+    block-size: 1.25rem;
+    margin-block-start: 0.25rem;
+    color: var(--brand);
+    flex-shrink: 0;
+  }
+
+  .notification-item.is-read .notification-status {
+    color: var(--border);
+  }
+
+  .notification-body {
+    flex: 1;
+    min-inline-size: 0;
+  }
+
+  .notification-body h3 {
+    margin-block: 0.35rem 0.25rem;
+    font-size: 1.05rem;
+    color: var(--text);
+  }
+
+  .notification-body p {
+    margin: 0;
+    color: var(--text-muted);
+  }
+
+  .notification-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.85rem;
+  }
+
+  .notification-category {
+    padding: 0.15rem 0.5rem;
+    border-radius: 999px;
+    background: var(--brand-soft);
+    color: var(--brand-strong);
+    font-weight: 600;
+  }
+
+  .notification-date {
+    color: var(--text-muted);
+  }
+</style>
