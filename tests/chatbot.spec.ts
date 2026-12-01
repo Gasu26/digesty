@@ -180,8 +180,8 @@ test('every quick-reply option gets a non-fallback answer with expected content'
           expect(text).toMatch(/registro|login|cuenta/i);
           break;
         case 'contact':
-          await expect(reply.locator('a[href^="mailto:"]')).toContainText('hola@digesty.example');
-          await expect(reply.locator('a[href*="wa.me"]')).toContainText('+51 900 000 000');
+          await expect(reply.locator('a[href^="mailto:"]')).toContainText('digestysupport@gmail.com');
+          await expect(reply.locator('a[href*="wa.me"]')).toContainText('+51 958 794 106');
           await expect(reply.locator('a[href*="instagram.com"]')).toContainText('@digesty_global');
           break;
         case 'investors':

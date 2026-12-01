@@ -16,10 +16,10 @@ export const site = {
   // so keep these in sync with --brand (light) and --bg (dark) in src/styles/theme.css.
   themeColor: { light: '#4443bb', dark: '#12121a' },
   contact: {
-    email: 'hola@digesty.example',
-    // International format, digits only (used for the WhatsApp link). Placeholder number.
-    whatsapp: '51900000000',
-    whatsappLabel: '+51 900 000 000',
+    email: 'digestysupport@gmail.com',
+    // International format, digits only (used for the WhatsApp link).
+    whatsapp: '51958794106',
+    whatsappLabel: '+51 958 794 106',
     instagram: 'digesty_global',
     instagramUrl: 'https://www.instagram.com/digesty_global/',
     city: 'Arequipa, Perú',
